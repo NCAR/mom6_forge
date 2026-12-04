@@ -10,7 +10,7 @@ Topo sources (``source`` key, calls the matching ``set_<source>`` method):
   flat, from_dataset, depth_via_topog_file, spoon, bowl
 
 VGrid types (``type`` key, calls the matching class method):
-  uniform, hyperbolic, from_file
+  uniform, hyperbolic, from_vgrid_file
 
 Grid has no ``type`` key; all keys map directly to ``Grid.__init__``.
 """
@@ -27,21 +27,42 @@ from mom6_forge.vgrid import VGrid
 TOPO_YAML_SOURCES = ("flat", "from_dataset", "depth_via_topog_file", "spoon", "bowl")
 
 # VGrid class methods exposed in the YAML schema.
-VGRID_YAML_TYPES = ("uniform", "hyperbolic", "from_file")
+VGRID_YAML_TYPES = ("uniform", "hyperbolic", "from_vgrid_file")
+
+# Deprecated class methods still accepted by the converter (not listed by
+# discovery); they warn and take their old keyword names.
+_VGRID_DEPRECATED = ("from_file",)
+
+# Bookkeeping parameters that make no sense in a recipe.
+_HIDDEN_PARAMS = {"self", "cls", "name", "skip_version_control"}
+
+REQUIRED = "REQUIRED"
 
 
-def _sig_params(obj, skip=("self", "cls")) -> dict[str, Any]:
+def _json_safe(value):
+    """Defaults as plain JSON values (Path -> str), so discovery output serializes."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    return str(value)
+
+
+def _sig_params(obj) -> dict[str, Any]:
     """Return {param: default_or_REQUIRED} from a callable's signature.
 
-    VAR_KEYWORD (**kwargs) parameters are omitted because they cannot be
-    meaningfully enumerated from the signature alone.
+    ``*args``/``**kwargs`` are omitted because they cannot be enumerated from
+    the signature alone.
     """
     result = {}
-    for name, p in inspect.signature(obj).parameters.items():
-        if name in skip or p.kind == inspect.Parameter.VAR_KEYWORD:
+    for pname, p in inspect.signature(obj).parameters.items():
+        if pname in _HIDDEN_PARAMS or p.kind in (
+            inspect.Parameter.VAR_KEYWORD,
+            inspect.Parameter.VAR_POSITIONAL,
+        ):
             continue
-        result[name] = (
-            p.default if p.default is not inspect.Parameter.empty else "REQUIRED"
+        result[pname] = (
+            _json_safe(p.default)
+            if p.default is not inspect.Parameter.empty
+            else REQUIRED
         )
     return result
 
@@ -62,7 +83,7 @@ def vgrid_types() -> dict[str, dict[str, Any]]:
     the case name.
     """
     return {
-        name: _sig_params(getattr(VGrid, name), skip=("cls", "name"))
+        name: _sig_params(getattr(VGrid, name))
         for name in VGRID_YAML_TYPES
         if hasattr(VGrid, name)
     }
@@ -93,9 +114,9 @@ def grid_from_yaml(cfg: dict, name: str = None) -> Grid:
 def topo_from_yaml(cfg: dict, grid: Grid) -> Topo:
     """Build and populate a :class:`Topo` from a YAML config dict.
 
-    *cfg* must contain a ``source`` key naming one of :data:`TOPO_YAML_SOURCES`
-    (i.e. the ``set_<source>`` method to call). All other keys (except
-    ``min_depth``) are forwarded to that method.
+    *cfg* must contain ``min_depth`` and a ``source`` key naming one of
+    :data:`TOPO_YAML_SOURCES` (i.e. the ``set_<source>`` method to call). All
+    other keys are forwarded to that method.
 
     Parameters
     ----------
@@ -105,7 +126,13 @@ def topo_from_yaml(cfg: dict, grid: Grid) -> Topo:
         The Grid the bathymetry is for.
     """
     kw = dict(cfg)
-    source = kw.pop("source")
+    source = kw.pop("source", None)
+    if source not in TOPO_YAML_SOURCES:
+        raise ValueError(
+            f"topo.source must be one of {list(TOPO_YAML_SOURCES)}, got {source!r}"
+        )
+    if "min_depth" not in kw:
+        raise ValueError("topo.min_depth is required")
     min_depth = kw.pop("min_depth")
     topo = Topo(grid, min_depth=min_depth, git=False)
     getattr(topo, f"set_{source}")(**kw)
@@ -126,7 +153,11 @@ def vgrid_from_yaml(cfg: dict, name: str = None) -> VGrid:
         Case name; used as the VGrid name when not set in *cfg*.
     """
     kw = dict(cfg)
-    vtype = kw.pop("type")
+    vtype = kw.pop("type", None)
+    if vtype not in VGRID_YAML_TYPES + _VGRID_DEPRECATED:
+        raise ValueError(
+            f"vgrid.type must be one of {list(VGRID_YAML_TYPES)}, got {vtype!r}"
+        )
     if name:
         kw.setdefault("name", name)
     return getattr(VGrid, vtype)(**kw)
