@@ -6,13 +6,16 @@ imports these so the schema is owned by mom6_forge alongside the objects.
 
 Supported sources / types
 -------------------------
+Grid sources (``source`` key): ``box`` calls ``Grid.__init__``; the others call
+the matching class method:
+  box, from_center, from_projection, from_supergrid_file,
+  subgrid_from_supergrid, from_esmf_mesh_file
+
 Topo sources (``source`` key, calls the matching ``set_<source>`` method):
   flat, from_dataset, depth_via_topog_file, spoon, bowl
 
 VGrid types (``type`` key, calls the matching class method):
   uniform, hyperbolic, from_vgrid_file
-
-Grid has no ``type`` key; all keys map directly to ``Grid.__init__``.
 """
 
 import inspect
@@ -22,6 +25,17 @@ from typing import Any
 from mom6_forge.grid import Grid
 from mom6_forge.topo import Topo
 from mom6_forge.vgrid import VGrid
+
+# Grid constructors exposed in the YAML schema. "box" is Grid.__init__ (a
+# lon/lat rectangle); the rest are Grid class methods of the same name.
+GRID_YAML_SOURCES = (
+    "box",
+    "from_center",
+    "from_projection",
+    "from_supergrid_file",
+    "subgrid_from_supergrid",
+    "from_esmf_mesh_file",
+)
 
 # Topo set_* methods exposed in the YAML schema; order is significant for docs.
 TOPO_YAML_SOURCES = ("flat", "from_dataset", "depth_via_topog_file", "spoon", "bowl")
@@ -67,6 +81,25 @@ def _sig_params(obj) -> dict[str, Any]:
     return result
 
 
+def _grid_constructor(source):
+    return Grid if source == "box" else getattr(Grid, source)
+
+
+def grid_sources() -> dict[str, dict[str, Any]]:
+    """Return ``{source_name: {param: default_or_REQUIRED}}`` for each Grid source.
+
+    ``name`` is excluded because the caller sets it.
+    """
+    return {
+        name: _sig_params(
+            _grid_constructor(name).__init__
+            if name == "box"
+            else _grid_constructor(name)
+        )
+        for name in GRID_YAML_SOURCES
+    }
+
+
 def topo_sources() -> dict[str, dict[str, Any]]:
     """Return ``{source_name: {param: default_or_REQUIRED}}`` for each Topo source."""
     return {
@@ -95,8 +128,10 @@ def vgrid_types() -> dict[str, dict[str, Any]]:
 def grid_from_yaml(cfg: dict, name: str = None) -> Grid:
     """Build a :class:`Grid` from a YAML config dict.
 
-    All keys map directly to :class:`Grid` ``__init__`` parameters. ``name``
-    in *cfg* is overridden by the *name* argument when provided.
+    *cfg* must contain a ``source`` key naming one of :data:`GRID_YAML_SOURCES`:
+    ``box`` passes the other keys to ``Grid.__init__``, any other source to the
+    ``Grid`` class method of that name. ``name`` in *cfg* is overridden by the
+    *name* argument when provided.
 
     Parameters
     ----------
@@ -106,9 +141,14 @@ def grid_from_yaml(cfg: dict, name: str = None) -> Grid:
         Case name; used as the grid name when not set in *cfg*.
     """
     kw = dict(cfg)
+    source = kw.pop("source", None)
+    if source not in GRID_YAML_SOURCES:
+        raise ValueError(
+            f"grid.source must be one of {list(GRID_YAML_SOURCES)}, got {source!r}"
+        )
     if name:
         kw["name"] = name
-    return Grid(**kw)
+    return _grid_constructor(source)(**kw)
 
 
 def topo_from_yaml(cfg: dict, grid: Grid) -> Topo:

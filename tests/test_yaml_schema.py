@@ -5,10 +5,12 @@ import pytest
 import xarray as xr
 
 from mom6_forge.yaml_schema import (
+    GRID_YAML_SOURCES,
     REQUIRED,
     TOPO_YAML_SOURCES,
     VGRID_YAML_TYPES,
     grid_from_yaml,
+    grid_sources,
     topo_from_yaml,
     topo_sources,
     vgrid_from_yaml,
@@ -16,6 +18,7 @@ from mom6_forge.yaml_schema import (
 )
 
 GRID_CFG = {
+    "source": "box",
     "lenx": 4.0,
     "leny": 3.0,
     "resolution": 1.0,
@@ -32,6 +35,33 @@ def grid():
 def test_grid_from_yaml(grid):
     assert (grid.nx, grid.ny) == (4, 3)
     assert grid.name == "yaml_test"
+
+
+def test_grid_from_yaml_supergrid_file(grid, tmp_path):
+    path = tmp_path / "hgrid.nc"
+    grid.write_supergrid_file(path)
+    g = grid_from_yaml({"source": "from_supergrid_file", "file_path": str(path)}, "g")
+    assert (g.nx, g.ny, g.name) == (4, 3, "g")
+
+
+def test_grid_from_yaml_center():
+    g = grid_from_yaml(
+        {
+            "source": "from_center",
+            "center_lat": 40.0,
+            "center_lon": -60.0,
+            "width_m": 200e3,
+            "height_m": 100e3,
+            "resolution_m": 20e3,
+        }
+    )
+    assert (g.nx, g.ny) == (10, 5)
+
+
+@pytest.mark.parametrize("cfg", [{"lenx": 4.0}, {"source": "bogus"}])
+def test_grid_from_yaml_bad_source(cfg):
+    with pytest.raises(ValueError, match="grid.source"):
+        grid_from_yaml(cfg)
 
 
 def test_topo_from_yaml_flat(grid):
@@ -86,11 +116,15 @@ def test_vgrid_from_yaml_unknown_type():
 
 
 def test_discovery_keys_and_json():
-    topo, vgrid = topo_sources(), vgrid_types()
+    grids, topo, vgrid = grid_sources(), topo_sources(), vgrid_types()
+    assert tuple(grids) == GRID_YAML_SOURCES
+    assert grids["box"]["lenx"] == REQUIRED
+    assert grids["subgrid_from_supergrid"]["llc"] == REQUIRED
+    assert all("name" not in p for p in grids.values())
     assert tuple(topo) == TOPO_YAML_SOURCES
     assert tuple(vgrid) == VGRID_YAML_TYPES
     assert topo["flat"] == {"D": REQUIRED}
     assert "skip_version_control" not in topo["depth_via_topog_file"]
     assert all("name" not in p for p in vgrid.values())
     assert vgrid["from_vgrid_file"]["variable_type"] == "layer_thickness"
-    json.dumps([topo, vgrid])  # every default must serialize
+    json.dumps([grids, topo, vgrid])  # every default must serialize
