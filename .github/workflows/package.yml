@@ -1,9 +1,10 @@
 name: Tag, release and publish mom6_forge on every merge to main
 
 # Every push to main gets the next version tag (vX.Y.Z), a GitHub release, and a PyPI upload.
-# The bump is a patch unless the merged commit message (which includes the PR title) contains
-# "#minor" or "#major". Mark breaking changes, such as renamed functions, with one of those.
-# Docs-only and Markdown-only pushes are not released.
+# The bump comes from the merged PR's labels: "release: major" or "release: minor", and a patch
+# otherwise ("release: patch", no label, or a push without a PR). Label breaking changes, such
+# as renamed functions, with one of the first two. Docs-only and Markdown-only pushes are not
+# released.
 #
 # Everything runs in this one workflow: a tag pushed with GITHUB_TOKEN does not trigger
 # other workflows. The file name and the "pypi" environment are what PyPI's trusted
@@ -27,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     outputs:
       tag: ${{ steps.next.outputs.tag }}
     steps:
@@ -36,6 +38,8 @@ jobs:
 
     - name: Work out the next version
       id: next
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
           # Reuse the tag if this commit already has one (a re-run of this workflow)
           existing=$(git tag --points-at HEAD | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
@@ -49,10 +53,13 @@ jobs:
           latest=$(git tag --list | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -1)
           IFS=. read -r major minor patch <<< "${latest:-0.0.0}"
 
-          message=$(git log -1 --format=%B)
-          if grep -q '#major' <<< "$message"; then
+          # Labels of the PR this commit came from (merge, squash or rebase)
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null)][0].labels[]?.name' || true)
+          echo "PR labels: ${labels:-none}"
+          if grep -qx 'release: major' <<< "$labels"; then
             major=$((major + 1)); minor=0; patch=0
-          elif grep -q '#minor' <<< "$message"; then
+          elif grep -qx 'release: minor' <<< "$labels"; then
             minor=$((minor + 1)); patch=0
           else
             patch=$((patch + 1))
