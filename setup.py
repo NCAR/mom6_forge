@@ -21,10 +21,10 @@ setuptools.setup(
     python_requires=">=3.11,<3.15",
     # What mom6_forge needs to run, with no upper bounds. The versions NCAR's
     # environment is tested with (and its JupyterHub needs) are in environment.yml.
-    # dask is an optional xarray backend; xarray declares its own dask dependency.
     install_requires=[
         "numpy>=1.26",
         "xarray>=2023.12",
+        "dask>=2023.12",  # xarray needs it for chunks="auto" but does not install it
         "scipy>=1.11",
         "matplotlib>=3.9",
         "netcdf4>=1.6",

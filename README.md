@@ -30,6 +30,8 @@ conda install esmpy
 pip install mom6_forge
 ```
 
+On Derecho, create the environment with `conda env create -f environment.yml` (see [Git Clone](#git-clone)). If you install with pip instead, use `pip install mom6_forge[ncar]` to get the matplotlib and ipympl versions that NCAR's JupyterHub needs.
+
 ## Quick Start
 
 See the tutorial notebooks in [`notebooks/`](notebooks/) for guided examples:
