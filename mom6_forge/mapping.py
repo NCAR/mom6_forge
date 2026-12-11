@@ -1709,7 +1709,9 @@ def regrid_dataset_via_cressman(
     Returns
     -------
     depth_dst : xr.Dataset, shape (ny_dst, nx_dst)
-        Cressman-interpolated depth field. Unfilled ocean cells are 0.
+        Cressman-interpolated depth field. Cells with no source point within
+        radius L are NaN when ``dst_ds`` has a ``mask`` (xESMF maps unmapped
+        cells to NaN then), and 0 otherwise.
     unfilled : np.ndarray of bool, shape (ny_dst, nx_dst)
         True for ocean cells that had no source ocean point within radius L
         and therefore need a fallback (e.g. iterative neighbour fill).

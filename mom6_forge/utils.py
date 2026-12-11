@@ -485,19 +485,19 @@ def iterative_fill(depth, unfilled, mask=None, max_iter=100):
         n_miss = int(unfilled.sum())
         print(f"Filling {n_miss} cells by iterative neighbour averaging…")
         if mask is not None:
-            mask_2d = mask.values.astype(bool)
-            unfilled_2d = unfilled & mask_2d
+            mask_2d = np.asarray(mask).astype(bool)
         else:
-            unfilled_2d = unfilled
+            mask_2d = np.ones(depth.shape, dtype=bool)
+        unfilled_2d = unfilled & mask_2d
 
         for _ in range(max_iter):
             if not unfilled_2d.any():
                 break
-            filled_f = (~unfilled_2d).astype(float)
-            d_pad = np.pad(depth, 1, mode="edge")  # pad 1 cell with edge values
-            f_pad = np.pad(
-                filled_f, 1, mode="constant", constant_values=0
-            )  # pad 1 mask cell with land (unfilled)
+            # Only filled, finite ocean cells give their depth: land and
+            # still-unfilled cells may hold NaN (Cressman output) or 0.
+            donor = ~unfilled_2d & mask_2d & np.isfinite(depth)
+            d_pad = np.pad(np.where(donor, depth, 0.0), 1)
+            f_pad = np.pad(donor.astype(float), 1)  # outside the grid: no donor
             d_nbr = (
                 d_pad[:-2, 1:-1] + d_pad[2:, 1:-1] + d_pad[1:-1, :-2] + d_pad[1:-1, 2:]
             )
