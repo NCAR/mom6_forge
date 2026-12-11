@@ -235,6 +235,14 @@ def test_iterative_fill():
     assert result2[1, 1] != 0, "Ocean unfilled cell was not filled"
     assert result2[1, 2] == 0, "Land cell should not be filled"
 
+    # --- after Cressman, land and unfilled cells are NaN: neither is a donor ---
+    depth3 = np.array([[100.0, np.nan, np.nan, np.nan]])
+    unfilled3 = np.array([[False, True, True, False]])
+    mask3 = np.array([[1, 1, 1, 0]], dtype=bool)
+    result3 = iterative_fill(depth3.copy(), unfilled3, mask=xr.DataArray(mask3))
+    assert np.array_equal(result3[0, :3], [100.0, 100.0, 100.0])
+    assert np.isnan(result3[0, 3]), "Land cell should not be filled"
+
 
 @pytest.mark.parametrize("start", [-180.0, 0.0])
 @pytest.mark.parametrize("nlon", [4320, 4319, 721, 720])
