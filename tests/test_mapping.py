@@ -374,6 +374,26 @@ def _write_esmf_mesh(grid, path):
     return path
 
 
+def test_mesh_dimensions_follow_storage_on_rotated_grid(tmp_path):
+    """Rows that run more north-south than east-west keep their (ny, nx) layout."""
+    grid = Grid.from_center(30.0, -60.0, 100e3, 60e3, 5e3, angle_deg=60, name="rot")
+    mesh = _write_esmf_mesh(grid, tmp_path / "rot.nc")
+    assert mapping.get_mesh_dimensions(mesh) == (grid.nx, grid.ny)
+    assert np.allclose(mapping.grid_from_esmf_mesh(mesh)["lat"], grid.tlat)
+
+
+def test_coastline_mask_wraps_only_on_cyclic_grids():
+    """Land in the first two columns makes the third column coast, and the last
+    column too only when the grid is cyclic in x."""
+    mask = np.ones((4, 6), dtype=int)
+    mask[:, :2] = 0
+    grid = xr.Dataset({"mask": (("nlat", "nlon"), mask)})
+    regional = mapping.extract_coastline_mask(grid).sum("nlat")
+    cyclic = mapping.extract_coastline_mask(grid, cyclic_x=True).sum("nlat")
+    assert regional.values.tolist() == [0, 0, 4, 0, 0, 0]
+    assert cyclic.values.tolist() == [0, 0, 4, 0, 0, 4]
+
+
 def test_write_mapping_file_uses_shape_lookup_not_full_reconstruction(
     tmp_path, monkeypatch
 ):
@@ -493,9 +513,10 @@ def test_gen_rof_maps_end_to_end(tmp_path):
     # Coastline masking means the nearest-neighbor map may only target ocean
     # cells adjacent to the coast.
     ocn = xr.open_dataset(ocn_mesh)
-    coastal = mapping.flatten_to_mesh(
-        mapping.extract_coastline_mask(mapping.grid_from_esmf_mesh(ocn)) == 1
-    ).astype(bool)
+    coast = mapping.extract_coastline_mask(
+        mapping.grid_from_esmf_mesh(ocn), cyclic_x=mapping.is_mesh_cyclic_x(ocn)
+    )
+    coastal = mapping.flatten_to_mesh(coast == 1).astype(bool)
     ocn.close()
     assert coastal[nn["row"].values - 1].all(), "nn map targets a non-coastal cell"
 
