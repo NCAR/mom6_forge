@@ -101,7 +101,7 @@ def flatten_to_mesh(field_2d):
     return field_2d.reshape(-1, order="C")
 
 
-def extract_coastline_mask(horiz_grid):
+def extract_coastline_mask(horiz_grid, cyclic_x=False):
     """Given a 2D horizontal grid dataset, extract the coastline mask.
 
     Parameters
@@ -109,6 +109,8 @@ def extract_coastline_mask(horiz_grid):
     horiz_grid : xr.Dataset
         A 2D horizontal grid dataset containing the longitude, latitude, and mask of the grid points.
         This dataset may be obtained from the grid_from_esmf_mesh function by passing an ESMF mesh.
+    cyclic_x : bool
+        Whether the grid's first and last columns are neighbours (see is_mesh_cyclic_x).
 
     Returns
     -------
@@ -118,8 +120,12 @@ def extract_coastline_mask(horiz_grid):
 
     mask = horiz_grid["mask"]
 
-    # Apply padding to facilitate the diff operation
-    mask_padded = np.pad(mask, pad_width=1, mode="wrap")
+    # Pad with each edge cell's own value, so nothing beyond a grid edge makes a
+    # coast. Only a cyclic grid's x edges are neighbours.
+    mask_padded = np.pad(mask, ((1, 1), (0, 0)), mode="edge")
+    mask_padded = np.pad(
+        mask_padded, ((0, 0), (1, 1)), mode="wrap" if cyclic_x else "edge"
+    )
 
     coastline_mask = np.where(
         (
@@ -633,10 +639,11 @@ def generate_ESMF_map_via_xesmf(
 
     src_grid = grid_from_esmf_mesh(src_mesh_path)
     dst_grid = grid_from_esmf_mesh(dst_mesh_path)
+    dst_is_cyclic_x = is_mesh_cyclic_x(dst_mesh_path)
 
     # update the mask to cover only the coastline area for better nearest neighbor mapping results:
     if coastline_masking:
-        coastline_mask = extract_coastline_mask(dst_grid)
+        coastline_mask = extract_coastline_mask(dst_grid, cyclic_x=dst_is_cyclic_x)
         dst_grid["mask"].data = np.where(
             coastline_mask.data == 1, dst_grid["mask"].data, 0
         )
@@ -674,8 +681,6 @@ def generate_ESMF_map_via_xesmf(
             0,
             src_grid["mask"].data,
         )
-
-    dst_is_cyclic_x = is_mesh_cyclic_x(dst_mesh_path)
 
     _print_regrid_info(
         src_grid,
@@ -852,12 +857,12 @@ def compute_smoothing_weights(
     row_indices, col_indices, data = [], [], []
 
     grid = grid_from_esmf_mesh(mesh_ds)
+    dst_is_cyclic_x = is_mesh_cyclic_x(mesh_ds)
     coastline_mask_bool = None
     if coastline_masking:
-        coastline_mask = extract_coastline_mask(grid)
+        coastline_mask = extract_coastline_mask(grid, cyclic_x=dst_is_cyclic_x)
         coastline_mask_bool = flatten_to_mesh(coastline_mask == 1).astype(bool)
 
-    dst_is_cyclic_x = is_mesh_cyclic_x(mesh_ds)
     nx = grid.sizes["nlon"]
 
     # index of the cell to the left of cell i:

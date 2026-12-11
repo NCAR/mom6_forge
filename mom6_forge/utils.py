@@ -215,22 +215,9 @@ def get_mesh_dimensions(mesh):
             "Could not determine the number of points in the x-direction (nx)."
         )
 
+    # nx is the storage stride, which every caller's reshape((ny, nx)) needs,
+    # even when the grid's rows don't run east-west (rotated or projected grids).
     ny = len(centerCoords) // nx
-
-    # Check that nx is indeed nx and not ny, and if not, swap them
-    assert (
-        "units" in mesh["centerCoords"].attrs
-    ), "centerCoords must have 'units' attribute"
-    assert (
-        "degrees" in mesh["centerCoords"].attrs["units"]
-    ), "get_mesh_dimensions() expects centerCoords in degrees"
-    coords = centerCoords[
-        :, :2
-    ]  # Use only the first two columns for x and y coordinates
-    x0, y0 = centerCoords[0]  # First coordinate
-    x0 = normalize_deg(x0)  # Normalize to [0, 360)
-    if np.abs(np.mod(coords[nx // 2, 0] - x0, 360)) < np.abs(coords[nx // 2, 1] - y0):
-        nx, ny = ny, nx
 
     assert nx * ny == len(
         centerCoords
