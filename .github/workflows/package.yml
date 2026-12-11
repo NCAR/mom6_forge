@@ -9,6 +9,8 @@ name: Tag, release and publish mom6_forge on every merge to main
 # Everything runs in this one workflow: a tag pushed with GITHUB_TOKEN does not trigger
 # other workflows. The file name and the "pypi" environment are what PyPI's trusted
 # publisher is registered for, so keep both.
+#
+# Pull requests run only the build job, as a check that a release would build.
 
 on:
   push:
@@ -17,14 +19,19 @@ on:
     paths-ignore:
       - "docs/**"
       - "**.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
 
 concurrency:
-  group: release
+  group: ${{ github.event_name == 'push' && 'release' || github.ref }}
   cancel-in-progress: false
 
 jobs:
   tag:
     name: Tag the next version
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -84,6 +91,7 @@ jobs:
   build:
     name: Build distribution
     needs: tag
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -95,7 +103,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: "3.11.10"
+        python-version: "3.13"
 
     - name: Build a binary wheel and a source tarball
       run: |
@@ -103,6 +111,7 @@ jobs:
           python3 -m build
 
     - name: Check the version matches the tag
+      if: github.event_name == 'push'
       env:
         TAG: ${{ needs.tag.outputs.tag }}
       run: |
@@ -118,6 +127,7 @@ jobs:
   publish-to-pypi:
     name: Publish to PyPI
     needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
       name: pypi
