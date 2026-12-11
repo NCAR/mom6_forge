@@ -255,7 +255,10 @@ class Topo:
             channel_widths=copy.deepcopy(self.channel_widths),
         )  # Create new topo with the same version control setting
         if self._depth is not None:
-            new_topo._depth = self._depth[slices]
+            new_topo._depth = self._depth[slices].copy()
+        if self._user_mask is not None:
+            new_topo._user_mask = self._user_mask[slices].copy()
+        new_topo._land_fillval = self._land_fillval
         return new_topo
 
     @classmethod
@@ -288,9 +291,10 @@ class Topo:
             git=True,
         )  # Because we hash the grid, the correct domain will be selected
 
-        # Reapply any changes
+        # Undo the placeholder min_depth=0.0 that Topo() just committed, then
+        # replay the history, which skips undone commands: the saved min_depth wins.
+        topo.tcm.undo()
         topo.tcm.reapply_changes()
-        topo.tcm.undo()  # Undo the initialization min_depth set to 0.0. (How it works is the changes are ordered from the previous state to the new state, so undoing the initial set to 0.0 leaves the correct min_depth)
 
         return topo
 

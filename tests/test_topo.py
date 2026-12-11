@@ -5,11 +5,28 @@ from mom6_forge.topo import *
 from mom6_forge.channel_width import ChannelWidth, ChannelWidthList
 
 
-def test_topo_from_version_control(get_rect_topo_with_vc):
-    topo = get_rect_topo_with_vc  # this topo has a version control directory
+def test_topo_from_version_control(get_rect_grid, tmp_path):
+    # A nonzero min_depth, which reloading used to reset to the placeholder 0.0.
+    topo = Topo(get_rect_grid, min_depth=10.0, version_control_dir=tmp_path, git=True)
+    topo.set_flat(1000)
     topo_from_version_control = Topo.from_version_control(topo.domain_dir)
-    assert topo_from_version_control.min_depth == topo.min_depth
+    assert topo_from_version_control.min_depth == 10.0
     assert topo_from_version_control.depth.equals(topo.depth)
+
+
+def test_topo_slice_keeps_mask_and_land_fillval(get_rect_topo_without_vc):
+    topo = get_rect_topo_without_vc
+    topo.min_depth = 10.0
+    topo.edit_depth([(0, 0)], [5.0])
+    mask = np.ones(topo.depth.shape, dtype=int)
+    mask[1, 1] = 0
+    topo.user_mask = mask
+    topo.land_fillval = 2.0
+    sub = topo[0:3, 0:4]
+    assert np.array_equal(sub.tmask, topo.tmask[0:3, 0:4])
+    assert np.array_equal(sub.masked_depth, topo.masked_depth[0:3, 0:4])
+    sub.edit_depth([(2, 2)], [123.0])
+    assert topo.depth[2, 2] != 123.0  # the slice owns its depth
 
 
 def test_topo_from_topo_file(get_rect_topo_with_vc, tmp_path):
