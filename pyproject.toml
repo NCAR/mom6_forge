@@ -1,6 +1,11 @@
 [build-system]
-requires = ["setuptools >= 77.0.3"]
+requires = ["setuptools >= 77.0.3", "setuptools-scm >= 8"]
 build-backend = "setuptools.build_meta"
+
+# The version comes from the latest git tag (vX.Y.Z), which the package workflow
+# creates on every merge to main. Without git metadata it falls back to 0.0.0.
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
 
 [tool.pytest.ini_options]
 markers = [
