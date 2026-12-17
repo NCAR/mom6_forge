@@ -37,6 +37,25 @@ def test_generate_mask_ocean_frac_returns_binary_mask(
     assert set(np.unique(mask.values)).issubset({0, 1})
 
 
+def test_compute_stats_regular_source_matches_xesmf(
+    get_rect_topo_without_vc, synthetic_bathy_file, monkeypatch
+):
+    """compute_stats gives the same statistics for a regular lon-lat source whether it looks
+    the sub-points up from their coordinates or through an xESMF nearest_s2d regridder.
+    """
+    topo = get_rect_topo_without_vc
+    topo._src = SourceBathy(topo, synthetic_bathy_file, depth_name="elevation")
+    fast = topo.compute_stats(nx_sub=3, ny_sub=3, mask_hmin=0.0).copy(deep=True)
+
+    import mom6_forge.topo as topo_module
+
+    monkeypatch.setattr(topo_module, "is_rectilinear_lonlat", lambda *a, **k: False)
+    topo.src.stats = None
+    slow = topo.compute_stats(nx_sub=3, ny_sub=3, mask_hmin=0.0)
+    for var in ["OCN_FRAC", "D_mean", "D_min", "D_max", "D2_mean"]:
+        np.testing.assert_allclose(fast[var].values, slow[var].values, equal_nan=True)
+
+
 def test_compute_topo_stats(get_rect_topo_without_vc, synthetic_bathy_file):
     """Test _compute_topo_stats: per-cell depth statistics via xesmf nearest neighbor regridding.
 
