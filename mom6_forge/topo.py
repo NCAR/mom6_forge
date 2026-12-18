@@ -26,6 +26,8 @@ from mom6_forge.mapping import (
     regrid_dataset_via_xesmf,
     regrid_with_subsampling,
     regrid_dataset_via_cressman,
+    is_rectilinear_lonlat,
+    sample_rectilinear_lonlat,
 )
 from mom6_forge._source_bathy import SourceBathy
 from mom6_forge.channel_width import ChannelWidthList
@@ -140,6 +142,25 @@ def ww3_timesteps_from_spacing(
         "dtcfli": float(dtcfl),
         "dtmin": float(min(10.0, dtcfl / 10.0)),
     }
+
+
+def _subsample_stats(
+    depth_sub: np.ndarray, mask_hmin: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Ocean fraction and mean, min, max and mean square of the ocean depth over the last
+    two axes of ``depth_sub`` (the sub-points of each cell): points deeper than
+    ``mask_hmin`` are ocean."""
+    is_ocean = depth_sub > mask_hmin
+    ocn_frac = is_ocean.mean(axis=(-2, -1))
+    depth_ocean = np.where(is_ocean, depth_sub, np.nan)
+    with np.errstate(all="ignore"):
+        return (
+            ocn_frac,
+            np.nanmean(depth_ocean, axis=(-2, -1)),
+            np.nanmin(depth_ocean, axis=(-2, -1)),
+            np.nanmax(depth_ocean, axis=(-2, -1)),
+            np.nanmean(depth_ocean**2, axis=(-2, -1)),
+        )
 
 
 class Topo:
@@ -1052,27 +1073,46 @@ class Topo:
         ):
             return self.stats
 
-        # Compute subsampling factor and generate sub-point grid
-        ds, _ = regrid_with_subsampling(
-            input_dataset=self.src.ds,
-            qlon=self._grid.qlon.values,
-            qlat=self._grid.qlat.values,
-            nx_sub=nx_sub,
-            ny_sub=ny_sub,
-            regridding_method="nearest_s2d",
-        )
-
-        depth_sub = ds[self.src.depth_name].values  # (ny, nx, ny_sub, nx_sub)
-
-        is_ocean = depth_sub > mask_hmin
-        ocn_frac = is_ocean.sum(axis=(-2, -1)) / (nx_sub * ny_sub)
-
-        depth_ocean = np.where(is_ocean, depth_sub, np.nan)
-        with np.errstate(all="ignore"):
-            D_mean = np.nanmean(depth_ocean, axis=(-2, -1))
-            D_min = np.nanmin(depth_ocean, axis=(-2, -1))
-            D_max = np.nanmax(depth_ocean, axis=(-2, -1))
-            D2_mean = np.nanmean(depth_ocean**2, axis=(-2, -1))
+        qlon, qlat = self._grid.qlon.values, self._grid.qlat.values
+        src = self.src.ds
+        if is_rectilinear_lonlat(src, self.src.lon_name, self.src.lat_name):
+            # Sub-points take their source cell from their coordinates, a block of rows
+            # at a time: no xESMF regridder, whose memory grows with source and sub-points.
+            lon = src[self.src.lon_name].values.astype(float)
+            lat = src[self.src.lat_name].values.astype(float)
+            depth = src[self.src.depth_name].values
+            ny = qlon.shape[0] - 1
+            rows = max(1, int(2e6 // (qlon.shape[1] * nx_sub * ny_sub)))  # ~1 GB
+            blocks = [
+                _subsample_stats(
+                    sample_rectilinear_lonlat(
+                        lon,
+                        lat,
+                        depth,
+                        qlon[j : j + rows + 1],
+                        qlat[j : j + rows + 1],
+                        nx_sub,
+                        ny_sub,
+                    ),
+                    mask_hmin,
+                )
+                for j in range(0, ny, rows)
+            ]
+            ocn_frac, D_mean, D_min, D_max, D2_mean = (
+                np.concatenate(b) for b in zip(*blocks)
+            )
+        else:
+            ds, _ = regrid_with_subsampling(
+                input_dataset=src,
+                qlon=qlon,
+                qlat=qlat,
+                nx_sub=nx_sub,
+                ny_sub=ny_sub,
+                regridding_method="nearest_s2d",
+            )
+            ocn_frac, D_mean, D_min, D_max, D2_mean = _subsample_stats(
+                ds[self.src.depth_name].values, mask_hmin  # (ny, nx, ny_sub, nx_sub)
+            )
 
         dims = ["ny", "nx"]
         self.src.stats = xr.Dataset(

@@ -1881,6 +1881,79 @@ def _make_subgrid_points(qlon, qlat, nx_sub, ny_sub):
     return sub_lon, sub_lat
 
 
+def is_rectilinear_lonlat(ds: xr.Dataset, lon: str = "lon", lat: str = "lat") -> bool:
+    """True if ``ds`` has 1-D, strictly monotonic ``lon`` and ``lat`` coordinates."""
+    for name in (lon, lat):
+        c = ds[name]
+        if c.ndim != 1 or c.size < 2:
+            return False
+        d = np.diff(c.values.astype(float))
+        if not (np.all(d > 0) or np.all(d < 0)):
+            return False
+    return True
+
+
+def _nearest_index(
+    centres: np.ndarray, x: np.ndarray, periodic: bool = False
+) -> np.ndarray:
+    """Index of the entry of the 1-D, monotonic ``centres`` nearest to each ``x``. With
+    ``periodic``, ``centres`` are longitudes going once around the globe."""
+    c = centres.astype(float)
+    if c[0] > c[-1]:  # decreasing: look up in the reversed axis
+        return c.size - 1 - _nearest_index(c[::-1], x, periodic)
+    if periodic:
+        x = (x - c[0]) % 360 + c[0]  # in [c[0], c[0] + 360)
+        c = np.append(c, c[0] + 360)  # the first point again, past the last
+    edges = (c[1:] + c[:-1]) / 2
+    i = np.searchsorted(edges, x)
+    return i % centres.size if periodic else i
+
+
+def sample_rectilinear_lonlat(
+    lon: np.ndarray,
+    lat: np.ndarray,
+    values: np.ndarray,
+    qlon: np.ndarray,
+    qlat: np.ndarray,
+    nx_sub: int,
+    ny_sub: int,
+) -> np.ndarray:
+    """
+    Values of a rectilinear lon-lat source at the sub-points of each cell of a grid.
+
+    The sub-points are those of ``regrid_with_subsampling``. Each takes the value of the
+    source point nearest in lon and in lat, found along each axis by binary search (the
+    source must have 1-D, monotonic coordinates, as ``is_rectilinear_lonlat`` checks).
+    That is the source cell the sub-point falls in, as with ``regrid_with_subsampling``'s
+    'nearest_s2d', without building an xESMF regridder, which needs memory in proportion
+    to the source and the sub-points together. A source going once around the globe is
+    treated as periodic in lon.
+
+    Parameters
+    ----------
+    lon, lat : np.ndarray  1-D, monotonic, the source's cell centres
+    values : np.ndarray  shape (lat.size, lon.size)
+    qlon, qlat : np.ndarray  shape (ny+1, nx+1)
+        Corner coordinates of the destination grid.
+    nx_sub, ny_sub : int
+        Number of sub-points per cell in each direction.
+
+    Returns
+    -------
+    np.ndarray  shape (ny, nx, ny_sub, nx_sub)
+    """
+    sub_lon, sub_lat = _make_subgrid_points(qlon, qlat, nx_sub, ny_sub)
+    lon = np.asarray(lon, dtype=float)
+    spacing = abs(lon[-1] - lon[0]) / (lon.size - 1)
+    periodic = abs(abs(lon[-1] - lon[0]) + spacing - 360) < spacing / 2
+    if not periodic:  # sub-point longitudes into the source's convention
+        mid = (lon[0] + lon[-1]) / 2
+        sub_lon = (sub_lon - mid + 180) % 360 - 180 + mid
+    i = _nearest_index(lon, sub_lon, periodic)
+    j = _nearest_index(np.asarray(lat), sub_lat)
+    return values[j, i]
+
+
 def regrid_with_subsampling(
     input_dataset,
     qlon,

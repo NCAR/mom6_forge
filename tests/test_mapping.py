@@ -10,6 +10,8 @@ from mom6_forge.mapping import (
     regrid_dataset_via_cressman,
     _make_subgrid_points,
     regrid_with_subsampling,
+    sample_rectilinear_lonlat,
+    is_rectilinear_lonlat,
     write_mapping_file,
 )
 from mom6_forge._supergrid import haversine
@@ -321,6 +323,74 @@ def test_regrid_with_subsampling(get_simple_grid):
     assert np.allclose(
         ds["data"].values, expected_data
     ), "Regridded data does not match expected values."
+
+
+def test_sample_rectilinear_lonlat_matches_nearest_s2d(get_simple_grid):
+    """Looking up the source cell from the coordinates gives xESMF's nearest source point."""
+    grid = get_simple_grid
+    lon = np.arange(
+        0.03, 4, 0.07
+    )  # spacing not commensurate with the sub-points: no ties
+    lat = np.arange(0.02, 4, 0.07)
+    rng = np.random.default_rng(0)
+    values = rng.random((lat.size, lon.size))
+    ds = xr.Dataset({"data": (["lat", "lon"], values)}, coords={"lon": lon, "lat": lat})
+    assert is_rectilinear_lonlat(ds)
+    for nx_sub, ny_sub in [(2, 2), (3, 5)]:
+        expected, _ = regrid_with_subsampling(
+            ds, grid.qlon.values, grid.qlat.values, nx_sub, ny_sub
+        )
+        got = sample_rectilinear_lonlat(
+            lon, lat, values, grid.qlon.values, grid.qlat.values, nx_sub, ny_sub
+        )
+        assert got.shape == (2, 2, ny_sub, nx_sub)
+        np.testing.assert_array_equal(got, expected["data"].values)
+
+
+def test_sample_rectilinear_lonlat_wraps_around_the_globe():
+    """Sub-points west of a 0-360 source's first column take its last column."""
+    lon = np.arange(0.5, 360, 1.0)
+    lat = np.array([0.5, 1.5])
+    values = np.tile(lon, (2, 1))  # each column holds its longitude
+    qlon = np.array([[-1.0, 1.0], [-1.0, 1.0]])  # one cell across 0 E
+    qlat = np.array([[0.0, 0.0], [1.0, 1.0]])
+    got = sample_rectilinear_lonlat(lon, lat, values, qlon, qlat, nx_sub=2, ny_sub=1)
+    np.testing.assert_array_equal(got[0, 0, 0], [359.5, 0.5])
+
+
+def test_sample_rectilinear_lonlat_uneven_latitudes(get_simple_grid):
+    """Unevenly spaced (and decreasing) latitudes, like a source with a row added at the
+    pole, still give xESMF's nearest source point."""
+    grid = get_simple_grid
+    lon = np.arange(0.03, 4, 0.07)
+    lat = np.cumsum(np.r_[0.02, np.tile([0.05, 0.09], 25)])  # 0.02 ... 3.52, uneven
+    lat = np.r_[lat, 4.0]  # and one more row further out
+    rng = np.random.default_rng(1)
+    values = rng.random((lat.size, lon.size))
+    ds = xr.Dataset({"data": (["lat", "lon"], values)}, coords={"lon": lon, "lat": lat})
+    expected, _ = regrid_with_subsampling(ds, grid.qlon.values, grid.qlat.values, 3, 3)
+    got = sample_rectilinear_lonlat(
+        lon, lat, values, grid.qlon.values, grid.qlat.values, 3, 3
+    )
+    np.testing.assert_array_equal(got, expected["data"].values)
+    flipped = sample_rectilinear_lonlat(
+        lon, lat[::-1], values[::-1], grid.qlon.values, grid.qlat.values, 3, 3
+    )
+    np.testing.assert_array_equal(flipped, got)
+
+
+def test_is_rectilinear_lonlat():
+    ds = xr.Dataset(coords={"lon": np.arange(0, 10, 0.5), "lat": np.arange(0, 5, 0.25)})
+    assert is_rectilinear_lonlat(ds)
+    uneven = np.r_[np.arange(0, 4.9, 0.3), 5.0]
+    assert is_rectilinear_lonlat(ds.assign_coords(lat=uneven))
+    not_monotonic = np.r_[np.arange(0, 4.75, 0.25), 1.0]
+    assert not is_rectilinear_lonlat(ds.assign_coords(lat=not_monotonic))
+    lon2d, lat2d = np.meshgrid(np.arange(3.0), np.arange(2.0))
+    curvilinear = xr.Dataset(
+        coords={"lon": (("y", "x"), lon2d), "lat": (("y", "x"), lat2d)}
+    )
+    assert not is_rectilinear_lonlat(curvilinear)
 
 
 def test_regrid_with_subsampling_time_dim(get_simple_grid):
