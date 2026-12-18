@@ -1881,7 +1881,7 @@ def _make_subgrid_points(qlon, qlat, nx_sub, ny_sub):
     return sub_lon, sub_lat
 
 
-def is_rectilinear_lonlat(ds, lon="lon", lat="lat"):
+def is_rectilinear_lonlat(ds: xr.Dataset, lon: str = "lon", lat: str = "lat") -> bool:
     """True if ``ds`` has 1-D, strictly monotonic ``lon`` and ``lat`` coordinates."""
     for name in (lon, lat):
         c = ds[name]
@@ -1893,7 +1893,9 @@ def is_rectilinear_lonlat(ds, lon="lon", lat="lat"):
     return True
 
 
-def _nearest_index(centres, x, periodic=False):
+def _nearest_index(
+    centres: np.ndarray, x: np.ndarray, periodic: bool = False
+) -> np.ndarray:
     """Index of the entry of the 1-D, monotonic ``centres`` nearest to each ``x``. With
     ``periodic``, ``centres`` are longitudes going once around the globe."""
     c = centres.astype(float)
@@ -1907,7 +1909,15 @@ def _nearest_index(centres, x, periodic=False):
     return i % centres.size if periodic else i
 
 
-def sample_rectilinear_lonlat(lon, lat, values, qlon, qlat, nx_sub, ny_sub):
+def sample_rectilinear_lonlat(
+    lon: np.ndarray,
+    lat: np.ndarray,
+    values: np.ndarray,
+    qlon: np.ndarray,
+    qlat: np.ndarray,
+    nx_sub: int,
+    ny_sub: int,
+) -> np.ndarray:
     """
     Values of a rectilinear lon-lat source at the sub-points of each cell of a grid.
 

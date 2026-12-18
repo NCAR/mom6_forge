@@ -144,7 +144,9 @@ def ww3_timesteps_from_spacing(
     }
 
 
-def _subsample_stats(depth_sub, mask_hmin):
+def _subsample_stats(
+    depth_sub: np.ndarray, mask_hmin: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Ocean fraction and mean, min, max and mean square of the ocean depth over the last
     two axes of ``depth_sub`` (the sub-points of each cell): points deeper than
     ``mask_hmin`` are ocean."""
