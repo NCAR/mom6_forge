@@ -359,6 +359,20 @@ def test_topo_channel_widths_filepath(get_rect_grid, tmp_path):
     assert loaded[0].place == "St. of Gibralter"
 
 
+def test_cice_tracer_coordinate_units(
+    get_rect_topo_without_vc, get_rect_grid, tmp_path
+):
+    path = tmp_path / "cice_grid.nc"
+    get_rect_topo_without_vc.write_cice_grid_file(path)
+
+    with xr.open_dataset(path) as ds:
+        for coord in ("tlat", "tlon"):
+            assert ds[coord].attrs["units"] == "radians"
+            np.testing.assert_allclose(
+                ds[coord], np.deg2rad(getattr(get_rect_grid, coord))
+            )
+
+
 @pytest.mark.parametrize(
     "writer, file_name",
     [

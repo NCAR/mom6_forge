@@ -2197,7 +2197,7 @@ class Topo:
             dims=["nj", "ni"],
             attrs={
                 "long_name": "T grid center latitude",
-                "units": "degrees_north",
+                "units": "radians",
                 "bounds": "latt_bounds",
             },
         )
@@ -2207,7 +2207,7 @@ class Topo:
             dims=["nj", "ni"],
             attrs={
                 "long_name": "T grid center longitude",
-                "units": "degrees_east",
+                "units": "radians",
                 "bounds": "lont_bounds",
             },
         )
