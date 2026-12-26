@@ -507,6 +507,24 @@ def test_grid_from_projection():
     assert grid.name == "arctic"
 
 
+@pytest.mark.parametrize("angle", [90, -90])
+def test_quarter_turn_is_regional(angle):
+    """The ends of each row share a longitude but lie at different latitudes."""
+    grid = Grid.from_center(0, -50, 40_000, 20_000, 2_000, angle_deg=angle)
+    assert not grid.cyclic_x
+    assert not grid.supergrid.is_cyclic_x
+
+
+def test_cyclic_x_compares_longitudes_across_zero(get_simple_global_grid):
+    ds = get_simple_global_grid.supergrid.to_ds().copy(deep=True)
+    ds.x.values[:, 0] = -1e-8
+    ds.x.values[:, -1] = 1e-8
+    assert Grid.is_cyclic_x(ds)
+    ds.x.values[:, 0] = 359.999
+    ds.x.values[:, -1] = 359.998
+    assert not Grid.is_cyclic_x(ds)
+
+
 def test_grid_from_center():
     grid = Grid.from_center(40.0, -70.0, 200_000, 200_000, 50_000, name="test")
     assert isinstance(grid, Grid)
