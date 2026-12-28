@@ -179,69 +179,50 @@ def build_weights(
     unmapped_to_nan = unmapped_to_nan or dst_grid.mask is not None
     backend = _choose_backend(backend, method, src_grid, dst_grid, periodic)
 
-    def make_weights(matrix, extra, built_by):
-        return Weights(
-            matrix=_drop_nan_weights_and_masked_rows(
-                matrix, src_grid.shape, dst_grid.shape, dst_grid.mask
-            ),
-            dims_in=src_grid.dims,
-            shape_in=src_grid.shape,
-            dims_out=dst_grid.dims,
-            shape_out=dst_grid.shape,
-            method=method,
-            backend=built_by,
-            unmapped_to_nan=unmapped_to_nan,
-            coords_out=dst_grid.coords,
-            extra=extra,
-        )
-
-    if isinstance(weights_file, xr.Dataset) or (
+    file_exists = isinstance(weights_file, xr.Dataset) or (
         weights_file is not None and Path(weights_file).exists()
-    ):
+    )
+    if file_exists:
         matrix, extra, built_by = _read_weights_file(
             weights_file, method, src_grid.shape, dst_grid.shape
         )
+        built_by = built_by or backend
         if not isinstance(weights_file, xr.Dataset):
             _print_if(verbose, f"Regridding weights: using {weights_file} ({method}).")
-        return make_weights(matrix, extra, built_by or backend)
-    if weights_file is None and backend in ("esmpy", "offline"):
-        raise ValueError(
-            f"backend={backend!r} needs weights_file: the path ESMF writes the weights to."
-        )
-    if backend == "offline":
-        _write_offline_inputs(
+    else:
+        matrix, extra = _build_matrix(
             src,
             dst,
             src_grid,
             dst_grid,
             method,
-            Path(weights_file),
+            backend,
+            weights_file,
             periodic,
             ignore_degenerate,
+            method_options or {},
+            verbose,
         )
+        built_by = backend
 
-    _print_if(
-        verbose,
-        f"Regridding weights: building {method} with backend={backend!r}, "
-        f"{int(np.prod(src_grid.shape)):,} source -> {int(np.prod(dst_grid.shape)):,} destination points.",
+    weights = Weights(
+        matrix=_drop_nan_weights_and_masked_rows(
+            matrix, src_grid.shape, dst_grid.shape, dst_grid.mask
+        ),
+        dims_in=src_grid.dims,
+        shape_in=src_grid.shape,
+        dims_out=dst_grid.dims,
+        shape_out=dst_grid.shape,
+        method=method,
+        backend=built_by,
+        unmapped_to_nan=unmapped_to_nan,
+        coords_out=dst_grid.coords,
+        extra=extra,
     )
-    extra = None
-    if backend == "native":
-        matrix, extra = _native_weights(
-            src, dst, src_grid, dst_grid, method, periodic, method_options or {}
-        )
-    elif backend == "xesmf":
-        matrix = _xesmf_weights(
-            src, dst, src_grid, dst_grid, method, periodic, ignore_degenerate
-        )
-    else:  # esmpy: ESMF writes weights_file itself
-        matrix = _esmpy_weights(src, dst, method, weights_file, ignore_degenerate)
-    result = make_weights(matrix, extra, backend)
-
-    if weights_file is not None and backend != "esmpy":
-        result.to_netcdf(weights_file)
+    if not file_exists and weights_file is not None and backend != "esmpy":
+        weights.to_netcdf(weights_file)
         _print_if(verbose, f"Regridding weights: written to {weights_file}.")
-    return result
+    return weights
 
 
 def apply_weights(weights, data, keep_attrs=True):
@@ -275,20 +256,11 @@ def apply_weights(weights, data, keep_attrs=True):
             f"built for a source of shape {weights.shape_in} on {weights.dims_in}."
         )
 
-    n_in = int(np.prod(weights.shape_in))
-    fill = np.nan if weights.unmapped_to_nan else 0.0
-    unmapped = weights.unmapped.ravel()
-
-    def _regrid_array(x):
-        lead = x.shape[: x.ndim - len(weights.shape_in)]
-        y = (weights.matrix @ x.reshape(-1, n_in).T).T
-        y[:, unmapped] = fill
-        return y.reshape(*lead, *weights.shape_out)
-
     tmp = tuple(f"__regrid_out_{i}" for i in range(len(weights.dims_out)))
     out = xr.apply_ufunc(
         _regrid_array,
         data,
+        kwargs={"weights": weights},
         input_core_dims=[list(weights.dims_in)],
         output_core_dims=[list(tmp)],
         dask="parallelized",
@@ -301,6 +273,14 @@ def apply_weights(weights, data, keep_attrs=True):
     )
     out = out.rename(dict(zip(tmp, weights.dims_out)))
     return out.assign_coords(weights.coords_out)
+
+
+def _regrid_array(x, weights):
+    """``weights`` applied to a numpy array whose last dimensions are the source's."""
+    lead = x.shape[: x.ndim - len(weights.shape_in)]
+    y = (weights.matrix @ x.reshape(-1, int(np.prod(weights.shape_in))).T).T
+    y[:, weights.unmapped.ravel()] = np.nan if weights.unmapped_to_nan else 0.0
+    return y.reshape(*lead, *weights.shape_out)
 
 
 # ----------------------------------------------------------------------------------
@@ -462,6 +442,54 @@ def _why_native_cannot(method, src_grid, dst_grid, periodic):
 # ----------------------------------------------------------------------------------
 
 
+def _build_matrix(
+    src,
+    dst,
+    src_grid,
+    dst_grid,
+    method,
+    backend,
+    weights_file,
+    periodic,
+    ignore_degenerate,
+    method_options,
+    verbose,
+):
+    """(matrix, extra) from the chosen backend; ``offline`` stops with WeightsPending."""
+    if weights_file is None and backend in ("esmpy", "offline"):
+        raise ValueError(
+            f"backend={backend!r} needs weights_file: the path ESMF writes the weights to."
+        )
+    if backend == "offline":
+        _write_offline_inputs(
+            src,
+            dst,
+            src_grid,
+            dst_grid,
+            method,
+            Path(weights_file),
+            periodic,
+            ignore_degenerate,
+        )
+    _print_if(
+        verbose,
+        f"Regridding weights: building {method} with backend={backend!r}, "
+        f"{int(np.prod(src_grid.shape)):,} source -> "
+        f"{int(np.prod(dst_grid.shape)):,} destination points.",
+    )
+    if backend == "native":
+        return _native_weights(
+            src, dst, src_grid, dst_grid, method, periodic, method_options
+        )
+    if backend == "xesmf":
+        matrix = _xesmf_weights(
+            src, dst, src_grid, dst_grid, method, periodic, ignore_degenerate
+        )
+    else:  # esmpy: ESMF writes weights_file itself
+        matrix = _esmpy_weights(src, dst, method, weights_file, ignore_degenerate)
+    return matrix, None
+
+
 def _native_weights(src, dst, src_grid, dst_grid, method, periodic, method_options):
     if method == "cressman":
         from mom6_forge.mapping import compute_cressman_weights
@@ -560,23 +588,14 @@ def _esmpy_weights(src, dst, method, weights_file, ignore_degenerate):
             "backend='esmpy' needs esmpy: conda install -c conda-forge esmpy."
         ) from err
 
-    def mesh_field(path):
-        m = esmpy.Mesh(
-            filename=str(path),
-            filetype=esmpy.FileFormat.ESMFMESH,
-            mask_flag=esmpy.api.constants.MeshLoc.ELEMENT,
-            varname="elementMask",
-        )
-        return esmpy.Field(m, meshloc=esmpy.MeshLoc.ELEMENT)
-
     regrid_method = {
         "nearest_d2s": esmpy.RegridMethod.NEAREST_DTOS,
         "nearest_s2d": esmpy.RegridMethod.NEAREST_STOD,
     }[method]
     Path(weights_file).parent.mkdir(parents=True, exist_ok=True)
     esmpy.Regrid(  # collective under mpirun; ESMF writes the file
-        mesh_field(src),
-        mesh_field(dst),
+        _esmpy_mesh_field(esmpy, src),
+        _esmpy_mesh_field(esmpy, dst),
         filename=str(weights_file),
         src_mask_values=np.array([0.0]),
         dst_mask_values=np.array([0.0]),
@@ -589,6 +608,17 @@ def _esmpy_weights(src, dst, method, weights_file, ignore_degenerate):
             (ds["S"].values, (ds["row"].values - 1, ds["col"].values - 1)),
             shape=(_mesh_element_count(dst), _mesh_element_count(src)),
         )
+
+
+def _esmpy_mesh_field(esmpy, path):
+    """An esmpy Field on the elements of an ESMF mesh file, with its element mask."""
+    mesh = esmpy.Mesh(
+        filename=str(path),
+        filetype=esmpy.FileFormat.ESMFMESH,
+        mask_flag=esmpy.api.constants.MeshLoc.ELEMENT,
+        varname="elementMask",
+    )
+    return esmpy.Field(mesh, meshloc=esmpy.MeshLoc.ELEMENT)
 
 
 def _write_offline_inputs(
