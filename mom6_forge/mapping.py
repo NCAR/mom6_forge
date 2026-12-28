@@ -2,6 +2,7 @@
 
 import os
 import argparse
+import warnings
 import xarray as xr
 import numpy as np
 import datetime
@@ -1190,7 +1191,7 @@ def gen_rof_maps(
     print("Done generating runoff to ocean mapping file(s).")
 
 
-def regrid_dataset_via_xesmf(
+def regrid_dataset(
     input_dataset,
     output_dataset,
     regridding_method=None,
@@ -1204,9 +1205,8 @@ def regrid_dataset_via_xesmf(
 ):
     """
     Regrids ``input_dataset`` onto ``output_dataset``, a template for the regridded product,
-    through ``regridding.build_weights``. Despite the name, the weights come from the
-    backend ``build_weights`` picks: mom6_forge's own for a rectilinear source with
-    bilinear or nearest_s2d, xESMF otherwise.
+    through ``regridding.build_weights``, with the backend it picks unless ``backend``
+    is given.
 
     Args:
         input_dataset (Xarray Dataset): original dataset with ``lon`` and ``lat``.
@@ -1256,6 +1256,17 @@ def regrid_dataset_via_xesmf(
         )
 
     return dataset
+
+
+def regrid_dataset_via_xesmf(*args, **kwargs):
+    """Deprecated alias for :func:`regrid_dataset`."""
+    warnings.warn(
+        "regrid_dataset_via_xesmf() is deprecated; use regrid_dataset(). "
+        "It will be removed in a future release.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return regrid_dataset(*args, **kwargs)
 
 
 def compute_cressman_weights(

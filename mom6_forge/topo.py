@@ -22,7 +22,7 @@ from pathlib import Path
 from mom6_forge.edit_command import *
 from mom6_forge.command_manager import TopoCommandManager, CommandType
 from mom6_forge.mapping import (
-    regrid_dataset_via_xesmf,
+    regrid_dataset,
     regrid_with_subsampling,
     regrid_dataset_via_cressman,
 )
@@ -1437,7 +1437,7 @@ class Topo:
                     print(
                         "Resolution diagnostics recommend using stats-based masking, but xesmf-based depth was requested, so we will do a direct xesmf regrid anyway because it was explicitly requested, but be aware that this may lead to significant land contamination of coastal depth estimates"
                     )
-                self.set_depth_from_xesmf(
+                self.set_depth_via_regridding(
                     output_dir=output_dir,
                     write_to_file=write_to_file,
                     regridding_method=regridding_method,
@@ -1451,7 +1451,7 @@ class Topo:
                 print(
                     "Resolution diagnostics recommend not using stats-based depth method, so we'll do a direct xesmf regrid for depth because no depth option was specified"
                 )
-                self.set_depth_from_xesmf(
+                self.set_depth_via_regridding(
                     output_dir=output_dir,
                     write_to_file=write_to_file,
                     regridding_method=regridding_method,
@@ -1476,7 +1476,7 @@ class Topo:
             "Warning! This was an opionated workflow function that ran multiple steps in sequence. Please edit the mask manually if need be (Some depth methods, like cressman, are mask-aware and may need to be rerun)! "
         )
 
-    def set_depth_from_xesmf(
+    def set_depth_via_regridding(
         self,
         output_dir=Path(""),
         write_to_file=False,
@@ -1486,8 +1486,8 @@ class Topo:
     ):
         """
         Regrid the source bathymetry onto the model grid through
-        ``regridding.build_weights``: mom6_forge's own weights for bilinear and nearest_s2d from a lon-lat
-        source, xESMF for other methods.
+        ``regridding.build_weights``: mom6_forge's own weights for bilinear and
+        nearest_s2d from a lon-lat source, xESMF for other methods.
 
         This code was originally written by Ashley Barnes in regional_mom6
         (https://github.com/COSIMA/regional-mom6) and adapted for this package.
@@ -1535,7 +1535,7 @@ class Topo:
         # circle: global and tripolar grids as well as polar caps, whose rim
         # crosses the antimeridian. Without it, destination cells between the
         # source's last and first column get no data.
-        self.depth = regrid_dataset_via_xesmf(
+        self.depth = regrid_dataset(
             input_dataset=self.src_bathymetry_dataset,
             output_dataset=self.destination_bathymetry,
             regridding_method=regridding_method,
@@ -1549,6 +1549,16 @@ class Topo:
             self.write_topo_file(
                 output_dir / "bathymetry_unfinished.nc"
             )  # This is called unfinished because the regridding is not fully complete until the one-cell channels are filled
+
+    def set_depth_from_xesmf(self, *args, **kwargs):
+        """Deprecated alias for :meth:`set_depth_via_regridding`."""
+        warnings.warn(
+            "Topo.set_depth_from_xesmf() is deprecated; use Topo.set_depth_via_regridding(). "
+            "It will be removed in a future release.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.set_depth_via_regridding(*args, **kwargs)
 
     def mpi_set_depth_from_xesmf(
         self,
@@ -1567,7 +1577,7 @@ class Topo:
         Writes ``bathymetry_original.nc`` (source) and ``bathymetry_unfinished.nc``
         (destination grid shell) to ``output_dir``. The user then runs ``ESMF_Regrid``
         externally with MPI, and finally calls ``fill_inland_lakes_and_channels()`` to
-        complete post-processing. Use this instead of ``set_depth_from_xesmf`` when the
+        complete post-processing. Use this instead of ``set_depth_via_regridding`` when the
         domain is too large to regrid within a single Python process.
 
         Arguments:

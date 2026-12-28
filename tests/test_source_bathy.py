@@ -141,7 +141,7 @@ def test_grids_around_the_globe_regrid_without_a_seam(make_grid, tmp_path):
         "lat",
         "elevation",
     )
-    topo.set_depth_from_xesmf()
+    topo.set_depth_via_regridding()
     _assert_source_depth_everywhere(topo)
 
 
@@ -160,7 +160,7 @@ def test_a_cell_centred_on_the_pole_gets_the_depth_there(tmp_path):
         Grid.from_projection("EPSG:3995", -350e3, 350e3, -350e3, 350e3, 100e3)
     )
     topo.set_src(path, "lon", "lat", "elevation")
-    topo.set_depth_from_xesmf()
+    topo.set_depth_via_regridding()
     tlat = topo._grid.tlat.values
     pole_cell = np.unravel_index(tlat.argmax(), tlat.shape)
     assert tlat[pole_cell] == pytest.approx(90.0)
@@ -183,7 +183,7 @@ def test_source_with_a_repeated_seam_column_regrids(tmp_path):
     )
     assert src.lon.size == 720
     assert src.is_periodic
-    topo.set_depth_from_xesmf()
+    topo.set_depth_via_regridding()
     _assert_source_depth_everywhere(topo)
 
 

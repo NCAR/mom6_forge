@@ -131,12 +131,12 @@ except WeightsPending as pending:
     print(pending)  # the command to run; call again once the job has finished
 ```
 
-`Topo.set_depth_from_xesmf(backend="offline", weights_file=...)` does the same
+`Topo.set_depth_via_regridding(backend="offline", weights_file=...)` does the same
 for bathymetry.
 
 ## Regridding a Dataset
 
-`regrid_dataset_via_xesmf` regrids a dataset onto a destination grid through
+`regrid_dataset` regrids a dataset onto a destination grid through
 `build_weights` (bilinear by default; `backend` picks the backend as above),
 reusing a weights file given as `weights_path` when it matches.
 
