@@ -595,3 +595,31 @@ def test_map_overlap_maps_only_source_cells_inside_destination(
     assert lon.size == 16
     assert np.all(np.mod(lon - xstart, 360.0) < 8.0)
     assert np.all((lat > ystart) & (lat < ystart + 8.0))
+
+
+def test_weights_file_reuse_matches_xesmf(tmp_path):
+    """A saved weights file regrids exactly as xESMF does, masked points (NaN) included."""
+    import xesmf as xe
+    from mom6_forge.regridding import Regridder
+
+    lon, lat = np.arange(0.5, 20, 1.0), np.arange(-9.5, 10, 1.0)
+    src = xr.Dataset(
+        {
+            "f": (("lat", "lon"), np.add.outer(lat, lon)),
+            "mask": (("lat", "lon"), np.add.outer(lat, lon) > 0),
+        },
+        coords={"lon": lon, "lat": lat},
+    )
+    dlon, dlat = np.meshgrid(np.arange(2.2, 18, 0.7), np.arange(-8.2, 8, 0.7))
+    dst = xr.Dataset(
+        {"mask": (("ny", "nx"), (np.indices(dlon.shape).sum(0) % 5) > 0)},
+        coords={"lon": (("ny", "nx"), dlon), "lat": (("ny", "nx"), dlat)},
+    )
+    expected = xe.Regridder(src, dst, "bilinear")(src["f"])
+
+    path = tmp_path / "w.nc"
+    built = Regridder(src, dst, weights_file=path)(src["f"])
+    reused = Regridder(src, dst, weights_file=path)(src["f"])
+    np.testing.assert_array_equal(built, expected)
+    np.testing.assert_array_equal(reused, expected)
+    assert np.isnan(reused.values[~dst["mask"].values]).all()

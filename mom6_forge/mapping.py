@@ -9,7 +9,6 @@ from time import time
 from pathlib import Path
 from scipy.spatial import cKDTree
 from scipy.sparse import csc_matrix, coo_matrix, csr_matrix
-import xesmf as xe
 import cf_xarray
 from collections import deque
 from math import sqrt as _sqrt
@@ -17,6 +16,7 @@ from math import sqrt as _sqrt
 MPI = None
 rank = lambda: MPI.COMM_WORLD.Get_rank() if MPI else 0
 
+from mom6_forge.regridding import Regridder
 from mom6_forge.utils import (
     get_mesh_dimensions,
     cell_area_rad,
@@ -137,15 +137,9 @@ def extract_coastline_mask(horiz_grid):
 
 
 def sum_weights(regridder, stride=1):
-    nx_in, ny_in = regridder.grid_in.get_shape()
-    nx_out, ny_out = regridder.grid_out.get_shape()
-
-    s = sum(
-        [
-            (regridder.weights[:, i].data.reshape((ny_out, nx_out)).todense())
-            for i in range(0, ny_in * nx_in, stride)
-        ]
-    )
+    """Sum of the weights from every ``stride``-th source point, on the destination grid."""
+    ny_out, nx_out = regridder.shape_out
+    s = np.asarray(regridder.weights[:, ::stride].sum(axis=1)).reshape(ny_out, nx_out)
     da = xr.DataArray(
         s, dims=["nlat", "nlon"], coords={"nlat": range(ny_out), "nlon": range(nx_out)}
     )
@@ -677,26 +671,12 @@ def generate_ESMF_map_via_xesmf(
 
     dst_is_cyclic_x = is_mesh_cyclic_x(dst_mesh_path)
 
-    _print_regrid_info(
-        src_grid,
-        dst_grid,
-        method=method,
-        reuse_weights=False,
-        weights_path=None,
-        periodic=dst_is_cyclic_x,
-        locstream_out=False,
-    )
-    regridder = xe.Regridder(
-        src_grid,
-        dst_grid,
-        method=method,
-        periodic=dst_is_cyclic_x,
-    )
+    regridder = Regridder(src_grid, dst_grid, method, periodic=dst_is_cyclic_x)
 
     write_mapping_file(
         src_mesh=src_mesh_path,
         dst_mesh=dst_mesh_path,
-        weights=regridder.weights,
+        weights_coo=regridder.weights.tocoo(),
         filename=mapping_file,
         area_normalization=area_normalization,
     )
@@ -1250,69 +1230,6 @@ def gen_rof_maps(
     print("Done generating runoff to ocean mapping file(s).")
 
 
-def _print_regrid_info(
-    input_dataset,
-    output_dataset,
-    method,
-    reuse_weights,
-    weights_path,
-    periodic,
-    locstream_out,
-):
-
-    _SPATIAL_NAMES = {"lat", "lon", "latitude", "longitude"}
-
-    src_spatial_dims = set()
-    for cf_key in ("latitude", "longitude"):
-        try:
-            src_spatial_dims.update(input_dataset.cf[cf_key].dims)
-        except KeyError:
-            pass
-    src_spatial_dims.update(d for d in input_dataset.dims if d in _SPATIAL_NAMES)
-    if not src_spatial_dims:
-        src_spatial_dims = set(input_dataset.dims)
-    src_spatial = {
-        k: input_dataset.sizes[k] for k in input_dataset.dims if k in src_spatial_dims
-    }
-    src_dims_str = ", ".join(f"{k}={v}" for k, v in src_spatial.items())
-    src_total = 1
-    for v in src_spatial.values():
-        src_total *= v
-
-    dst_spatial_dims = set()
-    for cf_key in ("latitude", "longitude"):
-        try:
-            dst_spatial_dims.update(output_dataset.cf[cf_key].dims)
-        except KeyError:
-            pass
-    dst_spatial_dims.update(d for d in output_dataset.dims if d in _SPATIAL_NAMES)
-    if not dst_spatial_dims:
-        dst_spatial_dims = set(output_dataset.dims)
-    dst_spatial = {
-        k: output_dataset.sizes[k] for k in output_dataset.dims if k in dst_spatial_dims
-    }
-    dst_dims_str = ", ".join(f"{k}={v}" for k, v in dst_spatial.items())
-    dst_total = 1
-    for v in dst_spatial.values():
-        dst_total *= v
-    if not reuse_weights:
-        weights_str = "generating new weights"
-    elif isinstance(weights_path, xr.Dataset):
-        weights_str = "reusing in-memory weights"
-    else:
-        weights_str = f"reusing from {weights_path}"
-    print(
-        "--- xESMF Regridding Info ---\n"
-        f"  Source:        {src_dims_str}  ({src_total:,} points)  [{input_dataset.nbytes / 1e6:.2f} MB]\n"
-        f"  Destination:   {dst_dims_str}  ({dst_total:,} points)  [{output_dataset.nbytes / 1e6:.2f} MB]\n"
-        f"  Method:        {method}\n"
-        f"  Weights:       {weights_str}\n"
-        f"  Periodic:      {periodic}\n"
-        f"  Locstream out: {locstream_out}\n"
-        "-----------------------------"
-    )
-
-
 def regrid_dataset_via_xesmf(
     input_dataset,
     output_dataset,
@@ -1346,41 +1263,22 @@ def regrid_dataset_via_xesmf(
 
     input_dataset = input_dataset.load()
 
-    _print_regrid_info(
+    if reuse_weights and not (
+        isinstance(weights_path, xr.Dataset)
+        or (weights_path is not None and Path(weights_path).exists())
+    ):
+        raise ValueError(
+            f"reuse_weights=True needs weights_path to be an existing file or a Dataset, "
+            f"not {weights_path!r}."
+        )
+    regridder = Regridder(
         input_dataset,
         output_dataset,
-        method=regridding_method,
-        reuse_weights=reuse_weights,
-        weights_path=weights_path,
+        regridding_method,
         periodic=periodic,
+        weights_file=weights_path if reuse_weights else None,
         locstream_out=locstream_out,
     )
-
-    if not reuse_weights:
-        print(
-            f"Generating regridding weights using xESMF with method '{regridding_method}'..."
-        )
-        regridder = xe.Regridder(
-            input_dataset,
-            output_dataset,
-            method=regridding_method,
-            locstream_out=locstream_out,
-            periodic=periodic,
-        )
-    else:
-        assert weights_path is not None and (
-            isinstance(weights_path, xr.Dataset) or Path(weights_path).exists()
-        ), "weights_path must be provided and exist if reuse_weights is True"
-        regridder = xe.Regridder(
-            input_dataset,
-            output_dataset,
-            method=regridding_method,  # This argument is required but ignored when reuse_weights=True
-            locstream_out=locstream_out,
-            periodic=periodic,
-            weights=weights_path,
-            reuse_weights=reuse_weights,
-        )
-
     dataset = regridder(input_dataset)
 
     if write_to_file:
@@ -1683,7 +1581,7 @@ def regrid_dataset_via_cressman(
     output_path: Path = Path("cressman_regridded.nc"),
 ) -> tuple[xr.Dataset, np.ndarray]:
     """Compute mask-aware Cressman weights, optionally save to an ESMF weights file, and regrid
-    source depths to the destination model grid using ``xe.Regridder``.
+    source depths to the destination model grid.
 
     Parameters
     ----------
@@ -1733,7 +1631,6 @@ def regrid_dataset_via_cressman(
     depth_dst = regrid_dataset_via_xesmf(
         input_dataset=src_ds,
         output_dataset=dst_ds,
-        regridding_method="bilinear",  # THis doesn't matter if you provide the weights directly, but we need to specify something to initialize the regridder
         weights_path=weights_ds,
         write_to_file=write_to_file,  # We'll write the final regridded dataset at the end of this function
         output_path=output_path,
@@ -1926,22 +1823,7 @@ def regrid_with_subsampling(
     )
 
     if regridder is None:
-        _print_regrid_info(
-            input_dataset,
-            flat_output,
-            method=regridding_method,
-            reuse_weights=False,
-            weights_path=None,
-            periodic=False,
-            locstream_out=False,
-        )
-        regridder = xe.Regridder(
-            input_dataset,
-            flat_output,
-            method=regridding_method,
-            locstream_out=False,
-            periodic=False,
-        )
+        regridder = Regridder(input_dataset, flat_output, regridding_method)
 
     regridded_flat = regridder(input_dataset)
 

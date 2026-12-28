@@ -3,7 +3,6 @@ import copy
 import warnings
 import numpy as np
 import xarray as xr
-import xesmf as xe
 from datetime import datetime
 from typing import Optional
 from scipy import interpolate
@@ -28,6 +27,7 @@ from mom6_forge.mapping import (
     regrid_dataset_via_cressman,
 )
 from mom6_forge._source_bathy import SourceBathy
+from mom6_forge.regridding import Regridder
 from mom6_forge.channel_width import ChannelWidthList
 from mom6_forge._supergrid import haversine, _DEFAULT_RADIUS
 import regionmask
@@ -1641,7 +1641,7 @@ class Topo:
         estimates are never contaminated by land elevations.
 
         Weights are computed by :func:`~mom6_forge.mapping.compute_cressman_weights`,
-        optionally saved to an ESMF-compatible netCDF, and applied through ``xe.Regridder`` —
+        optionally saved to an ESMF-compatible netCDF, and applied —
         all orchestrated by :func:`~mom6_forge.mapping.regrid_dataset_via_cressman`.
         Cells that receive no source coverage are filled by iterative neighbour
         averaging (up to 100 passes).
@@ -1973,7 +1973,7 @@ class Topo:
             data_vars={}, coords={"lat": self._grid.tlat, "lon": self._grid.tlon}
         )
 
-        regridder = xe.Regridder(
+        regridder = Regridder(
             ds, ds_mapped, method, periodic=self._grid.supergrid.is_cyclic_x
         )
         mask_mapped = regridder(ds.landfrac)
