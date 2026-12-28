@@ -69,14 +69,76 @@ generate_ESMF_map_via_xesmf(
 )
 ```
 
-`generate_ESMF_map_via_esmpy` does the same via `ESMPy` directly, which can
-be preferable in MPI/HPC contexts.
+`generate_ESMF_map_via_esmpy` does the same via `ESMPy` directly (nearest
+neighbour only), and runs under `mpirun` for large meshes.
+
+## Regridding: `build_weights` and `apply_weights`
+
+Every regrid in mom6_forge goes through `mom6_forge.regridding`. A regrid is a
+sparse matrix of weights, built once and applied to any number of fields:
+
+```python
+from mom6_forge.regridding import build_weights, apply_weights
+
+weights = build_weights(source_ds, model_grid_ds, method="bilinear")
+temperature = apply_weights(weights, source_ds["thetao"])  # time and depth kept
+```
+
+`source_ds` and `model_grid_ds` need `lon` and `lat`: 1-D on two dimensions (a
+lon-lat grid), 2-D (a curvilinear grid), or 1-D on one dimension (a list of
+points, e.g. an open boundary). A `mask` variable (1 = use, 0 = skip) on either
+side is honoured; masked destination points come out as NaN.
+
+`backend` chooses who computes the weights:
+
+| Backend | Use | Methods | Needs |
+|---|---|---|---|
+| `native` | source with 1-D `lon` and `lat` (GLORYS, GEBCO, TPXO, chlorophyll) | `bilinear`, `nearest_s2d`, `cressman` | nothing beyond numpy/scipy |
+| `xesmf` | any source, including curvilinear ones and lists of points | every xESMF method | xesmf, esmpy |
+| `esmpy` | ESMF mesh files, with their element masks | `nearest_s2d`, `nearest_d2s` | esmpy (mpi4py under `mpirun`) |
+| `offline` | regrids too large for one process | anything `ESMF_RegridWeightGen` does | ESMF in a batch job |
+
+The default, `auto`, uses `native` when it can (it builds weights in milliseconds
+and closely matches xESMF's bilinear), `esmpy` for mesh
+files, and `xesmf` otherwise. `native` works in longitude-latitude space, where
+xESMF works on the sphere; on a 1/12-degree source the two differ by less than
+1e-3 of the field's own variation. With a source mask, `native` follows ESMF's
+rule (a destination point is unmapped if any corner of its source cell is
+masked); a handful of points next to a mask can still fall on different sides of
+it, because ESMF's cell edges are great circles.
+
+### Weights files
+
+With `weights_file=...`, `build_weights` loads the file when it was made for the
+same source grid, destination grid, method and masks; otherwise it builds the
+weights and writes them there. A file that cannot be read is rebuilt. The file
+uses xESMF's layout (`S`, `row`, `col`), so xESMF and ESMF read it too.
+
+### Regridding in a batch job
+
+`backend="offline"` writes the source and destination grids next to
+`weights_file`, prints an `ESMF_RegridWeightGen` command (also saved as
+`<weights_file stem>_esmf_command.sh`), and stops with `WeightsPending`. Run
+the command in a PBS or Slurm job, then call `build_weights` again with the
+same `weights_file` to load the result:
+
+```python
+from mom6_forge.regridding import WeightsPending
+
+try:
+    weights = build_weights(src, dst, backend="offline", weights_file="w.nc")
+except WeightsPending as pending:
+    print(pending)  # the command to run; call again once the job has finished
+```
+
+`Topo.set_depth_from_xesmf(backend="offline", weights_file=...)` does the same
+for bathymetry.
 
 ## Regridding a Dataset
 
-`regrid_dataset_via_xesmf` regrids a dataset onto a destination grid via
-`xESMF` (bilinear by default), reusing a precomputed weights file via
-`weights_path`/`reuse_weights=True` if given.
+`regrid_dataset_via_xesmf` regrids a dataset onto a destination grid through
+`build_weights` (bilinear by default; `backend` picks the backend as above),
+reusing a weights file given as `weights_path` when it matches.
 
 ## Cressman Interpolation
 

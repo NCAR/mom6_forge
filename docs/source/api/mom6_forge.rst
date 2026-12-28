@@ -60,6 +60,14 @@ mom6\_forge.mapping module
    :undoc-members:
    :show-inheritance:
 
+mom6\_forge.regridding module
+-----------------------------
+
+.. automodule:: mom6_forge.regridding
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 mom6\_forge.plotting module
 ---------------------------
 

@@ -595,3 +595,101 @@ def test_map_overlap_maps_only_source_cells_inside_destination(
     assert lon.size == 16
     assert np.all(np.mod(lon - xstart, 360.0) < 8.0)
     assert np.all((lat > ystart) & (lat < ystart + 8.0))
+
+
+# ---------------------------------------------------------------------------
+# regridding.build_weights / apply_weights
+# ---------------------------------------------------------------------------
+
+
+def _global_source_and_rotated_grid(masks=False):
+    """1-degree global source and a rotated grid across the 180-degree seam."""
+    lon, lat = np.arange(0.5, 360.0, 1.0), np.arange(-60.5, 61.0, 1.0)
+    LON, LAT = np.meshgrid(lon, lat)
+    src = xr.Dataset(
+        {"f": (("lat", "lon"), np.cos(np.radians(LAT)) * np.sin(np.radians(2 * LON)))},
+        coords={"lon": lon, "lat": lat},
+    )
+    jj, ii = np.meshgrid(np.arange(25), np.arange(30), indexing="ij")
+    dst = xr.Dataset(
+        coords={
+            "lon": (("y", "x"), 165 + 0.9 * ii + 0.2 * jj),
+            "lat": (("y", "x"), -2 + 0.8 * jj - 0.1 * ii),
+        }
+    )
+    if masks:
+        src["mask"] = (("lat", "lon"), ((LON - 180) ** 2 + (LAT - 5) ** 2 > 30) * 1)
+        dst["mask"] = (("y", "x"), ((ii + jj) % 7 != 0) * 1)
+    return src, dst
+
+
+@pytest.mark.parametrize(
+    "method, masks",
+    [("bilinear", False), ("bilinear", True), ("nearest_s2d", False)],
+)
+def test_build_weights_native_matches_xesmf(method, masks):
+    """Per-axis weights from a lon-lat source give xESMF's answer, masks and the
+    180-degree seam included."""
+    from mom6_forge.regridding import apply_weights, build_weights
+
+    src, dst = _global_source_and_rotated_grid(masks)
+    native = build_weights(src, dst, method, backend="native", verbose=False)
+    xesmf = build_weights(src, dst, method, backend="xesmf", verbose=False)
+
+    a = apply_weights(native, src.f).values
+    b = apply_weights(xesmf, src.f).values
+    both = np.isfinite(a) & np.isfinite(b)
+    # Lon-lat and great-circle cell edges can disagree for a few points by a mask.
+    assert (np.isfinite(a) != np.isfinite(b)).sum() <= 0.01 * a.size
+    assert np.abs(a - b)[both].max() < (1e-4 if method == "bilinear" else 0.05)
+    if masks:
+        assert np.isnan(a[dst["mask"].values == 0]).all()
+
+
+def test_build_weights_masks_reach_esmf_for_points():
+    """xESMF drops masks when either side is a list of points; build_weights must
+    not, so points give the same weights as the same locations as a grid."""
+    from mom6_forge.regridding import build_weights
+
+    src, dst = _global_source_and_rotated_grid(masks=True)
+    pts = xr.Dataset(
+        {"mask": ("p", dst["mask"].values.ravel())},
+        coords={
+            "lon": ("p", dst.lon.values.ravel()),
+            "lat": ("p", dst.lat.values.ravel()),
+        },
+    )
+    on_points = build_weights(src, pts, "bilinear", backend="xesmf", verbose=False)
+    on_grid = build_weights(src, dst, "bilinear", backend="xesmf", verbose=False)
+    assert abs(on_points.matrix - on_grid.matrix).max() == 0
+
+
+def test_build_weights_file_reuse_and_offline(tmp_path):
+    """A weights file is reused when it matches, rebuilt when the grid changes, and
+    the offline backend stops with the ESMF command until the file exists."""
+    from mom6_forge.regridding import WeightsPending, build_weights
+
+    src, dst = _global_source_and_rotated_grid()
+    path = tmp_path / "w.nc"
+    first = build_weights(src, dst, weights_file=path, verbose=False)
+    again = build_weights(src, dst, weights_file=path, backend="xesmf", verbose=False)
+    assert again.backend == "native"  # loaded, not rebuilt with xesmf
+    assert abs(again.matrix - first.matrix).max() == 0
+
+    moved = dst.assign_coords(lon=dst.lon + 1.0)
+    rebuilt = build_weights(src, moved, weights_file=path, verbose=False)
+    assert abs(rebuilt.matrix - first.matrix).max() > 0
+
+    offline = tmp_path / "offline.nc"
+    with pytest.raises(WeightsPending, match="ESMF_RegridWeightGen"):
+        build_weights(src, dst, backend="offline", weights_file=offline, verbose=False)
+    assert (tmp_path / "offline_src.nc").exists() and (
+        tmp_path / "offline_dst.nc"
+    ).exists()
+    build_weights(
+        src, dst, weights_file=offline, verbose=False
+    )  # stands in for the job
+    loaded = build_weights(
+        src, dst, backend="offline", weights_file=offline, verbose=False
+    )
+    assert abs(loaded.matrix - first.matrix).max() == 0

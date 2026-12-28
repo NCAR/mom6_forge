@@ -3,7 +3,6 @@ import copy
 import warnings
 import numpy as np
 import xarray as xr
-import xesmf as xe
 from datetime import datetime
 from typing import Optional
 from scipy import interpolate
@@ -27,6 +26,7 @@ from mom6_forge.mapping import (
     regrid_with_subsampling,
     regrid_dataset_via_cressman,
 )
+from mom6_forge.regridding import apply_weights, build_weights
 from mom6_forge._source_bathy import SourceBathy
 from mom6_forge.channel_width import ChannelWidthList
 from mom6_forge._supergrid import haversine, _DEFAULT_RADIUS
@@ -1481,9 +1481,13 @@ class Topo:
         output_dir=Path(""),
         write_to_file=False,
         regridding_method="bilinear",
+        backend="auto",
+        weights_file=None,
     ):
         """
-        Regrid the source bathymetry onto the model grid using xESMF.
+        Regrid the source bathymetry onto the model grid through
+        ``regridding.build_weights``: mom6_forge's own weights for bilinear and nearest_s2d from a lon-lat
+        source, xESMF for other methods.
 
         This code was originally written by Ashley Barnes in regional_mom6
         (https://github.com/COSIMA/regional-mom6) and adapted for this package.
@@ -1496,8 +1500,14 @@ class Topo:
                 written when ``write_to_file=True``. Default: current directory.
             write_to_file (Optional[bool]): Whether to write the source and unfinished
                 destination grids to netCDF before regridding. Default: ``False``.
-            regridding_method (Optional[str]): The xESMF regridding method to use.
+            regridding_method (Optional[str]): The regridding method to use.
                 Default: ``'bilinear'``.
+            backend (Optional[str]): ``build_weights`` backend. ``'offline'`` writes the
+                inputs and an ``ESMF_RegridWeightGen`` command for a batch job and stops;
+                call again with the same ``weights_file`` once the job has run.
+                Default: ``'auto'``.
+            weights_file (str or Path, optional): Reuse the weights from this file when it
+                matches, otherwise write them here. Required for ``backend='offline'``.
 
         """
         print(
@@ -1532,6 +1542,8 @@ class Topo:
             write_to_file=write_to_file,
             output_path=output_dir / "bathymetry_unfinished.nc",
             periodic=self.src.is_periodic,
+            weights_path=weights_file,
+            backend=backend,
         )["depth"]
         if write_to_file:
             self.write_topo_file(
@@ -1641,8 +1653,8 @@ class Topo:
         estimates are never contaminated by land elevations.
 
         Weights are computed by :func:`~mom6_forge.mapping.compute_cressman_weights`,
-        optionally saved to an ESMF-compatible netCDF, and applied through ``xe.Regridder`` —
-        all orchestrated by :func:`~mom6_forge.mapping.regrid_dataset_via_cressman`.
+        optionally saved to an ESMF-compatible netCDF, and applied through
+        ``regridding.apply_weights``, all orchestrated by :func:`~mom6_forge.mapping.regrid_dataset_via_cressman`.
         Cells that receive no source coverage are filled by iterative neighbour
         averaging (up to 100 passes).
 
@@ -1973,10 +1985,10 @@ class Topo:
             data_vars={}, coords={"lat": self._grid.tlat, "lon": self._grid.tlon}
         )
 
-        regridder = xe.Regridder(
+        weights = build_weights(
             ds, ds_mapped, method, periodic=self._grid.supergrid.is_cyclic_x
         )
-        mask_mapped = regridder(ds.landfrac)
+        mask_mapped = apply_weights(weights, ds.landfrac)
 
         # Convert land fraction to binary mask (1=ocean, 0=land)
         binary_mask = (mask_mapped <= cutoff_frac).astype(int)
