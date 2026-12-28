@@ -9,8 +9,9 @@ Backends
 ``"native"``
     mom6_forge's own numpy code for the common, simple case: ``bilinear`` or
     ``nearest_s2d`` from a source with 1-D ``lon`` and ``lat`` and no mask, found along
-    each axis separately; for ``bilinear``, every destination point must lie inside the
-    source. Also ``cressman``.
+    each axis separately. For ``bilinear``, every destination point must lie inside the
+    source, unless the source goes round the globe: then, as in ESMF, it is extended to
+    the poles with the mean of its first and last latitude rows. Also ``cressman``.
 ``"xesmf"``
     xESMF in this process: any source (curvilinear, points, masked), every xESMF method.
 ``"esmpy"``
@@ -443,15 +444,16 @@ def _why_native_cannot(method, src_grid, dst_grid, periodic):
         return ""
     lon, lat = np.sort(src_grid.lon.astype(float)), np.sort(src_grid.lat.astype(float))
     x, y = dst_grid.flat_lon_lat()
+    if _native_wraps_longitude(lon, periodic, method):
+        return ""  # past its first or last latitude, it is extended to the pole
     if y.min() < lat[0] or y.max() > lat[-1]:
         return (
             f"destination latitudes {y.min():.2f} to {y.max():.2f} reach past the "
             f"source's {lat[0]:.2f} to {lat[-1]:.2f}"
         )
-    if not _native_wraps_longitude(lon, periodic, method):
-        x = _shift_into_source_lon_range(x, lon, False)
-        if x.min() < lon[0] or x.max() > lon[-1]:
-            return "destination longitudes reach past the source's"
+    x = _shift_into_source_lon_range(x, lon, False)
+    if x.min() < lon[0] or x.max() > lon[-1]:
+        return "destination longitudes reach past the source's"
     return ""
 
 
@@ -484,14 +486,21 @@ def _native_weights(src, dst, src_grid, dst_grid, method, periodic, method_optio
         i = lon_order[_nearest_index(lon, x, wrap)]
         j = lat_order[_nearest_index(lat, y, False)]
         rows, cols, w = np.arange(x.size), j * nx + i, np.ones(x.size)
-    else:  # bilinear; _why_native_cannot made sure every point is inside the source
+    else:  # bilinear; _why_native_cannot made sure every point is inside the source,
+        # or that the source goes round the globe and so is extended to the poles
         i0, i1, fx = _neighbours_and_fraction(lon, x, wrap)
         j0, j1, fy = _neighbours_and_fraction(lat, y, False)
         i0, i1, j0, j1 = lon_order[i0], lon_order[i1], lat_order[j0], lat_order[j1]
-        rows = np.repeat(np.arange(x.size), 4)
+        inside = (y >= lat[0]) & (y <= lat[-1])
+        rows = np.repeat(np.nonzero(inside)[0], 4)
         cols = np.stack([j0 * nx + i0, j0 * nx + i1, j1 * nx + i0, j1 * nx + i1], 1)
         w = np.stack([(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy], 1)
-        cols, w = cols.ravel(), w.ravel()
+        cols, w = cols[inside].ravel(), w[inside].ravel()
+        if not inside.all():
+            pole = _pole_weights(y, lat, lat_order, lon_order, i0, i1, fx, nx)
+            rows, cols, w = (
+                np.concatenate(pair) for pair in zip((rows, cols, w), pole)
+            )
     return (
         sparse.coo_matrix(
             (w, (rows, cols)), shape=(x.size, int(np.prod(src_grid.shape)))
@@ -699,6 +708,30 @@ def _drop_nan_weights_and_masked_rows(matrix, shape_in, shape_out, dst_mask):
     if dst_mask is not None:
         keep &= dst_mask.ravel()[m.row]
     return sparse.csr_matrix((m.data[keep], (m.row[keep], m.col[keep])), shape=m.shape)
+
+
+def _pole_weights(y, lat, lat_order, lon_order, i0, i1, fx, nx):
+    """Bilinear weights past a globe-covering source's first or last latitude, as ESMF
+    makes them: linear in latitude from the edge row to the pole, whose value is the
+    mean of the edge row. ``i0``, ``i1`` and ``fx`` bracket each point in longitude."""
+    rows, cols, w = [], [], []
+    for edge, pole, past in ((0, -90.0, y < lat[0]), (-1, 90.0, y > lat[-1])):
+        r = np.nonzero(past)[0]
+        if r.size == 0:
+            continue
+        f = (y[r] - lat[edge]) / (pole - lat[edge])  # 0 on the edge row, 1 at the pole
+        row_start = lat_order[edge] * nx
+        edge_row = row_start + lon_order  # every point of the edge row
+        rows += [np.repeat(r, 2), np.repeat(r, edge_row.size)]
+        cols += [
+            np.stack([row_start + i0[r], row_start + i1[r]], 1).ravel(),
+            np.tile(edge_row, r.size),
+        ]
+        w += [
+            np.stack([(1 - f) * (1 - fx[r]), (1 - f) * fx[r]], 1).ravel(),
+            np.repeat(f / edge_row.size, edge_row.size),
+        ]
+    return np.concatenate(rows), np.concatenate(cols), np.concatenate(w)
 
 
 def _sort_axis(axis):

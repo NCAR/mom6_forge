@@ -101,8 +101,10 @@ side is honoured; masked destination points come out as NaN.
 The default, `auto`, uses `native` when it can, `esmpy` for mesh files, and
 `xesmf` otherwise. `native` builds weights in milliseconds but only for the
 simple case: no source mask and, for `bilinear`, every destination point inside
-the source. Anything else (a masked source, a model grid reaching past the
-source's last latitude) goes to `xesmf`. `native` works in longitude-latitude
+the source. A source that goes round the globe is, as in ESMF, extended to the
+poles with the mean of its first and last latitude rows, so GLORYS (which stops
+at 80S) still covers a global model grid. Anything else (a masked source, a model
+grid reaching past a regional source) goes to `xesmf`. `native` works in longitude-latitude
 space, where xESMF works on the sphere; on a 1/12-degree source the two differ by
 less than 1e-3 of the field's own variation.
 
