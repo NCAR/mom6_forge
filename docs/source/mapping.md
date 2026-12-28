@@ -74,9 +74,25 @@ be preferable in MPI/HPC contexts.
 
 ## Regridding a Dataset
 
-`regrid_dataset_via_xesmf` regrids a dataset onto a destination grid via
-`xESMF` (bilinear by default), reusing a precomputed weights file via
-`weights_path`/`reuse_weights=True` if given.
+All of mom6_forge's regridding goes through `mom6_forge.regridding.Regridder`:
+build the weights once, then call it on any field on the same source grid.
+
+```python
+from mom6_forge.regridding import Regridder
+
+regridder = Regridder(src, dst, method="bilinear", periodic=True,
+                      weights_file="src_to_dst_bilinear.nc")
+regridded = regridder(src["depth"])
+```
+
+It takes the same arguments as `xesmf.Regridder` and passes them on to xESMF.
+`src` and `dst` are Datasets with `lon`/`lat` and, optionally, a `mask`
+variable. If `weights_file` exists it is read instead of computing new weights
+(no ESMF grids are built); otherwise the new weights are written there. The
+file uses xESMF's format, so `xesmf.Regridder(..., weights=path)` reads it too,
+and `Regridder` reads files xESMF wrote.
+
+`regrid_dataset_via_xesmf` wraps it for a whole Dataset.
 
 ## Cressman Interpolation
 
