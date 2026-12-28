@@ -170,71 +170,76 @@ def build_weights(
         raise ValueError(f"backend={backend!r}: choose one of {BACKENDS}.")
     if method not in METHODS:
         raise ValueError(f"method={method!r}: choose one of {METHODS}.")
-    if _is_path(src) != _is_path(dst):
+    src_grid, dst_grid = _describe_grid(src, "src"), _describe_grid(dst, "dst")
+    if (src_grid.kind == "mesh") != (dst_grid.kind == "mesh"):
         raise ValueError(
             "Give src and dst both as ESMF mesh files or both as xarray Datasets, not one of each."
         )
+    unmapped_to_nan = unmapped_to_nan or dst_grid.mask is not None
+    backend = _choose_backend(backend, method, src_grid, dst_grid, periodic)
 
-    if _is_path(src):
-        s = d = dst_mask = None
-        dims_in, shape_in = ("n_a",), (_mesh_size(src),)
-        dims_out, shape_out, coords_out = ("n_b",), (_mesh_size(dst),), {}
-    else:
-        s, d = _horizontal(src, "src"), _horizontal(dst, "dst")
-        dims_in, shape_in, dims_out, shape_out = s.dims, s.shape, d.dims, d.shape
-        coords_out, dst_mask = d.coords, d.mask
-        unmapped_to_nan = unmapped_to_nan or dst_mask is not None
-
-    backend = _pick_backend(backend, method, s, d, periodic)
-
-    def weights(matrix, extra, built_by):
-        matrix = _finish(matrix, shape_in, shape_out, dst_mask)
+    def make_weights(matrix, extra, built_by):
         return Weights(
-            matrix,
-            dims_in,
-            shape_in,
-            dims_out,
-            shape_out,
-            method,
-            built_by,
-            unmapped_to_nan,
-            coords_out,
-            extra,
+            matrix=_drop_nan_weights_and_masked_rows(
+                matrix, src_grid.shape, dst_grid.shape, dst_grid.mask
+            ),
+            dims_in=src_grid.dims,
+            shape_in=src_grid.shape,
+            dims_out=dst_grid.dims,
+            shape_out=dst_grid.shape,
+            method=method,
+            backend=built_by,
+            unmapped_to_nan=unmapped_to_nan,
+            coords_out=dst_grid.coords,
+            extra=extra,
         )
 
     if isinstance(weights_file, xr.Dataset) or (
         weights_file is not None and Path(weights_file).exists()
     ):
-        matrix, extra, built_by = _load(weights_file, method, shape_in, shape_out)
+        matrix, extra, built_by = _read_weights_file(
+            weights_file, method, src_grid.shape, dst_grid.shape
+        )
         if not isinstance(weights_file, xr.Dataset):
-            _say(verbose, f"Regridding weights: using {weights_file} ({method}).")
-        return weights(matrix, extra, built_by or backend)
+            _print_if(verbose, f"Regridding weights: using {weights_file} ({method}).")
+        return make_weights(matrix, extra, built_by or backend)
     if weights_file is None and backend in ("esmpy", "offline"):
         raise ValueError(
             f"backend={backend!r} needs weights_file: the path ESMF writes the weights to."
         )
     if backend == "offline":
-        _offline(
-            src, dst, s, d, method, Path(weights_file), periodic, ignore_degenerate
+        _write_offline_inputs(
+            src,
+            dst,
+            src_grid,
+            dst_grid,
+            method,
+            Path(weights_file),
+            periodic,
+            ignore_degenerate,
         )
 
-    _say(
+    _print_if(
         verbose,
         f"Regridding weights: building {method} with backend={backend!r}, "
-        f"{int(np.prod(shape_in)):,} source -> {int(np.prod(shape_out)):,} destination points.",
+        f"{int(np.prod(src_grid.shape)):,} source -> {int(np.prod(dst_grid.shape)):,} destination points.",
     )
     extra = None
     if backend == "native":
-        matrix, extra = _native(src, dst, s, d, method, periodic, method_options or {})
+        matrix, extra = _native_weights(
+            src, dst, src_grid, dst_grid, method, periodic, method_options or {}
+        )
     elif backend == "xesmf":
-        matrix = _xesmf(src, dst, s, d, method, periodic, ignore_degenerate)
+        matrix = _xesmf_weights(
+            src, dst, src_grid, dst_grid, method, periodic, ignore_degenerate
+        )
     else:  # esmpy: ESMF writes weights_file itself
-        matrix = _esmpy(src, dst, method, weights_file, ignore_degenerate)
-    result = weights(matrix, extra, backend)
+        matrix = _esmpy_weights(src, dst, method, weights_file, ignore_degenerate)
+    result = make_weights(matrix, extra, backend)
 
     if weights_file is not None and backend != "esmpy":
         result.to_netcdf(weights_file)
-        _say(verbose, f"Regridding weights: written to {weights_file}.")
+        _print_if(verbose, f"Regridding weights: written to {weights_file}.")
     return result
 
 
@@ -262,7 +267,7 @@ def apply_weights(weights, data, keep_attrs=True):
             attrs=data.attrs if keep_attrs else {},
         )
 
-    sizes = tuple(data.sizes.get(d) for d in weights.dims_in)
+    sizes = tuple(data.sizes.get(dim) for dim in weights.dims_in)
     if sizes != weights.shape_in:
         raise ValueError(
             f"{data.name or 'data'} has dimensions {dict(data.sizes)}; these weights were "
@@ -273,7 +278,7 @@ def apply_weights(weights, data, keep_attrs=True):
     fill = np.nan if weights.unmapped_to_nan else 0.0
     unmapped = weights.unmapped.ravel()
 
-    def _apply(x):
+    def _regrid_array(x):
         lead = x.shape[: x.ndim - len(weights.shape_in)]
         y = (weights.matrix @ x.reshape(-1, n_in).T).T
         y[:, unmapped] = fill
@@ -281,7 +286,7 @@ def apply_weights(weights, data, keep_attrs=True):
 
     tmp = tuple(f"__regrid_out_{i}" for i in range(len(weights.dims_out)))
     out = xr.apply_ufunc(
-        _apply,
+        _regrid_array,
         data,
         input_core_dims=[list(weights.dims_in)],
         output_core_dims=[list(tmp)],
@@ -303,16 +308,18 @@ def apply_weights(weights, data, keep_attrs=True):
 
 
 @dataclass
-class _Horizontal:
-    kind: str  # "rectilinear", "curvilinear" or "points"
+class _GridInfo:
+    """One side of a regrid: what build_weights needs to know about it."""
+
+    kind: str  # "rectilinear", "curvilinear", "points" or "mesh" (an ESMF mesh file)
     dims: tuple
     shape: tuple
-    lon: np.ndarray  # as given: 1-D per axis (rectilinear), else matching shape
-    lat: np.ndarray
+    lon: np.ndarray | None  # as given: 1-D per axis (rectilinear), else matching shape
+    lat: np.ndarray | None
     mask: np.ndarray | None
     coords: dict
 
-    def points(self):
+    def flat_lon_lat(self):
         """Flattened (lon, lat) of every point, in C order of ``shape``."""
         if self.kind == "rectilinear":
             lon, lat = np.meshgrid(self.lon, self.lat)
@@ -321,13 +328,18 @@ class _Horizontal:
         return lon.ravel().astype(float), lat.ravel().astype(float)
 
 
-def _horizontal(ds, which):
+def _describe_grid(ds, which):
+    if isinstance(ds, (str, Path)):  # ESMF reads the mesh's coordinates and mask itself
+        dim = "n_a" if which == "src" else "n_b"
+        return _GridInfo(
+            "mesh", (dim,), (_mesh_element_count(ds),), None, None, None, {}
+        )
     if not isinstance(ds, xr.Dataset):
         raise TypeError(
             f"{which} must be an xarray Dataset (or an ESMF mesh file path), not "
             f"{type(ds).__name__}. Wrap a DataArray with .to_dataset()."
         )
-    lon, lat = _lonlat(ds, which)
+    lon, lat = _find_lon_lat(ds, which)
     if lon.ndim == 1 and lat.ndim == 1 and lon.dims != lat.dims:
         kind, dims, shape = (
             "rectilinear",
@@ -352,12 +364,12 @@ def _horizontal(ds, which):
             )
         mask = ds["mask"].transpose(*dims).values != 0
     coords = {lon.name: lon.variable, lat.name: lat.variable} if which == "dst" else {}
-    return _Horizontal(
+    return _GridInfo(
         kind, tuple(dims), tuple(shape), lon.values, lat.values, mask, coords
     )
 
 
-def _lonlat(ds, which):
+def _find_lon_lat(ds, which):
     for lon_name, lat_name in (("lon", "lat"), ("longitude", "latitude")):
         if lon_name in ds.variables and lat_name in ds.variables:
             return ds[lon_name], ds[lat_name]
@@ -371,8 +383,8 @@ def _lonlat(ds, which):
     )
 
 
-def _pick_backend(backend, method, s, d, periodic):
-    if s is None:  # ESMF mesh files
+def _choose_backend(backend, method, src_grid, dst_grid, periodic):
+    if src_grid.kind == "mesh":
         backend = "esmpy" if backend == "auto" else backend
         if backend not in ("esmpy", "offline"):
             raise ValueError(
@@ -386,12 +398,12 @@ def _pick_backend(backend, method, s, d, periodic):
             )
         return backend
 
-    why_not_native = _why_not_native(method, s, d, periodic)
+    why_not = _why_native_cannot(method, src_grid, dst_grid, periodic)
     if backend == "auto":
-        return "xesmf" if why_not_native else "native"
-    if backend == "native" and why_not_native:
+        return "xesmf" if why_not else "native"
+    if backend == "native" and why_not:
         raise ValueError(
-            f"backend='native' cannot do this regrid: {why_not_native}. "
+            f"backend='native' cannot do this regrid: {why_not}. "
             "Use backend='auto' or 'xesmf'."
         )
     if method == "cressman" and backend != "native":
@@ -405,7 +417,7 @@ def _pick_backend(backend, method, s, d, periodic):
             "backend='offline' writes cell centres only, so ESMF_RegridWeightGen cannot do "
             f"{method!r} from Datasets. Give ESMF mesh files instead, or use backend='xesmf'."
         )
-    if backend == "offline" and "points" in (s.kind, d.kind):
+    if backend == "offline" and "points" in (src_grid.kind, dst_grid.kind):
         raise ValueError(
             "backend='offline' needs grids: ESMF_RegridWeightGen cannot read a list of "
             "points. Use backend='xesmf'."
@@ -413,31 +425,31 @@ def _pick_backend(backend, method, s, d, periodic):
     return backend
 
 
-def _why_not_native(method, s, d, periodic):
+def _why_native_cannot(method, src_grid, dst_grid, periodic):
     """Why the native backend cannot do this regrid, or "" if it can."""
     if method == "cressman":
         return ""
     if method not in ("bilinear", "nearest_s2d"):
         return f"method {method!r} needs ESMF"
-    if s.kind != "rectilinear":
-        return f"the source is {s.kind}; native needs 1-D lon and lat"
-    if s.mask is not None:
+    if src_grid.kind != "rectilinear":
+        return f"the source is {src_grid.kind}; native needs 1-D lon and lat"
+    if src_grid.mask is not None:
         return "the source has a mask"
-    for name, axis in (("lon", s.lon), ("lat", s.lat)):
+    for name, axis in (("lon", src_grid.lon), ("lat", src_grid.lat)):
         step = np.diff(axis.astype(float))
         if axis.size < 2 or not (np.all(step > 0) or np.all(step < 0)):
             return f"the source {name} is not strictly monotonic"
     if method == "nearest_s2d":  # every point has a nearest source point
         return ""
-    lon, lat = np.sort(s.lon.astype(float)), np.sort(s.lat.astype(float))
-    x, y = d.points()
+    lon, lat = np.sort(src_grid.lon.astype(float)), np.sort(src_grid.lat.astype(float))
+    x, y = dst_grid.flat_lon_lat()
     if y.min() < lat[0] or y.max() > lat[-1]:
         return (
             f"destination latitudes {y.min():.2f} to {y.max():.2f} reach past the "
             f"source's {lat[0]:.2f} to {lat[-1]:.2f}"
         )
-    if not _wraps(lon, periodic, method):
-        x = _into_window(x, lon, False)
+    if not _native_wraps_longitude(lon, periodic, method):
+        x = _shift_into_source_lon_range(x, lon, False)
         if x.min() < lon[0] or x.max() > lon[-1]:
             return "destination longitudes reach past the source's"
     return ""
@@ -448,45 +460,47 @@ def _why_not_native(method, s, d, periodic):
 # ----------------------------------------------------------------------------------
 
 
-def _native(src, dst, s, d, method, periodic, method_options):
+def _native_weights(src, dst, src_grid, dst_grid, method, periodic, method_options):
     if method == "cressman":
         from mom6_forge.mapping import compute_cressman_weights
 
         ds = compute_cressman_weights(src, dst, **method_options)
         matrix = sparse.coo_matrix(
             (ds["S"].values, (ds["row"].values - 1, ds["col"].values - 1)),
-            shape=(int(np.prod(d.shape)), int(np.prod(s.shape))),
+            shape=(int(np.prod(dst_grid.shape)), int(np.prod(src_grid.shape))),
         )
         return matrix, ds
 
-    lon_order, lon = _sorted_axis(s.lon)
-    lat_order, lat = _sorted_axis(s.lat)
-    wrap = _wraps(lon, periodic, method)
+    lon_order, lon = _sort_axis(src_grid.lon)
+    lat_order, lat = _sort_axis(src_grid.lat)
+    wrap = _native_wraps_longitude(lon, periodic, method)
     if wrap and _covers_globe(lon)[1]:  # the last column repeats the first, 360 on
         lon, lon_order = lon[:-1], lon_order[:-1]
-    x, y = d.points()
-    x = _into_window(x, lon, wrap)
-    nx = s.shape[1]
+    x, y = dst_grid.flat_lon_lat()
+    x = _shift_into_source_lon_range(x, lon, wrap)
+    nx = src_grid.shape[1]
 
     if method == "nearest_s2d":
-        i = lon_order[_nearest(lon, x, wrap)]
-        j = lat_order[_nearest(lat, y, False)]
+        i = lon_order[_nearest_index(lon, x, wrap)]
+        j = lat_order[_nearest_index(lat, y, False)]
         rows, cols, w = np.arange(x.size), j * nx + i, np.ones(x.size)
-    else:  # bilinear; _why_not_native made sure every point is inside the source
-        i0, i1, fx = _bracket(lon, x, wrap)
-        j0, j1, fy = _bracket(lat, y, False)
+    else:  # bilinear; _why_native_cannot made sure every point is inside the source
+        i0, i1, fx = _neighbours_and_fraction(lon, x, wrap)
+        j0, j1, fy = _neighbours_and_fraction(lat, y, False)
         i0, i1, j0, j1 = lon_order[i0], lon_order[i1], lat_order[j0], lat_order[j1]
         rows = np.repeat(np.arange(x.size), 4)
         cols = np.stack([j0 * nx + i0, j0 * nx + i1, j1 * nx + i0, j1 * nx + i1], 1)
         w = np.stack([(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy], 1)
         cols, w = cols.ravel(), w.ravel()
     return (
-        sparse.coo_matrix((w, (rows, cols)), shape=(x.size, int(np.prod(s.shape)))),
+        sparse.coo_matrix(
+            (w, (rows, cols)), shape=(x.size, int(np.prod(src_grid.shape)))
+        ),
         None,
     )
 
 
-def _xesmf(src, dst, s, d, method, periodic, ignore_degenerate):
+def _xesmf_weights(src, dst, src_grid, dst_grid, method, periodic, ignore_degenerate):
     try:
         import xesmf as xe
     except ImportError as err:
@@ -496,38 +510,40 @@ def _xesmf(src, dst, s, d, method, periodic, ignore_degenerate):
             "(backend='native')."
         ) from err
     if periodic is None:
-        periodic = s.kind == "rectilinear" and _covers_globe(np.sort(s.lon))[0]
-    if s.kind == "points" and s.mask is not None:
+        periodic = (
+            src_grid.kind == "rectilinear" and _covers_globe(np.sort(src_grid.lon))[0]
+        )
+    if src_grid.kind == "points" and src_grid.mask is not None:
         raise ValueError(
             "xESMF ignores masks when the source is a list of points. Drop the masked "
             "points from the source instead."
         )
-    masked = s.mask is not None or d.mask is not None
-    if d.kind == "points" and masked:
+    masked = src_grid.mask is not None or dst_grid.mask is not None
+    if dst_grid.kind == "points" and masked:
         # xESMF drops every mask when either side is a list of points (ESMF limitation),
         # so give it the points as a one-row grid; build_weights restores the shape.
         dst = xr.Dataset(
             {
-                "lon": (("__y", "__x"), d.lon[None, :]),
-                "lat": (("__y", "__x"), d.lat[None, :]),
+                "lon": (("__y", "__x"), dst_grid.lon[None, :]),
+                "lat": (("__y", "__x"), dst_grid.lat[None, :]),
             }
         )
-        if d.mask is not None:
-            dst["mask"] = (("__y", "__x"), d.mask[None, :].astype(np.int32))
+        if dst_grid.mask is not None:
+            dst["mask"] = (("__y", "__x"), dst_grid.mask[None, :].astype(np.int32))
     regridder = xe.Regridder(
         src,
         dst,
         method,
         periodic=bool(periodic),
-        locstream_in=s.kind == "points",
-        locstream_out=d.kind == "points" and not masked,
+        locstream_in=src_grid.kind == "points",
+        locstream_out=dst_grid.kind == "points" and not masked,
         ignore_degenerate=ignore_degenerate or None,
     )
     w = regridder.weights.data  # sparse.COO, (n_out, n_in)
     return sparse.coo_matrix((w.data, (w.coords[0], w.coords[1])), shape=w.shape)
 
 
-def _esmpy(src, dst, method, weights_file, ignore_degenerate):
+def _esmpy_weights(src, dst, method, weights_file, ignore_degenerate):
     try:
         import esmpy
     except ImportError as err:
@@ -535,7 +551,7 @@ def _esmpy(src, dst, method, weights_file, ignore_degenerate):
             "backend='esmpy' needs esmpy: conda install -c conda-forge esmpy."
         ) from err
 
-    def mesh(path):
+    def mesh_field(path):
         m = esmpy.Mesh(
             filename=str(path),
             filetype=esmpy.FileFormat.ESMFMESH,
@@ -550,8 +566,8 @@ def _esmpy(src, dst, method, weights_file, ignore_degenerate):
     }[method]
     Path(weights_file).parent.mkdir(parents=True, exist_ok=True)
     esmpy.Regrid(  # collective under mpirun; ESMF writes the file
-        mesh(src),
-        mesh(dst),
+        mesh_field(src),
+        mesh_field(dst),
         filename=str(weights_file),
         src_mask_values=np.array([0.0]),
         dst_mask_values=np.array([0.0]),
@@ -562,30 +578,37 @@ def _esmpy(src, dst, method, weights_file, ignore_degenerate):
     with xr.open_dataset(weights_file) as ds:
         return sparse.coo_matrix(
             (ds["S"].values, (ds["row"].values - 1, ds["col"].values - 1)),
-            shape=(_mesh_size(dst), _mesh_size(src)),
+            shape=(_mesh_element_count(dst), _mesh_element_count(src)),
         )
 
 
-def _offline(src, dst, s, d, method, weights_file, periodic, ignore_degenerate):
+def _write_offline_inputs(
+    src, dst, src_grid, dst_grid, method, weights_file, periodic, ignore_degenerate
+):
     """Write ESMF_RegridWeightGen's inputs and command next to weights_file, then stop."""
     stem = weights_file.with_suffix("")
-    if s is None:  # ESMF mesh files
+    if src_grid.kind == "mesh":
         src_file, dst_file = Path(src), Path(dst)
         options = " --src_loc center --dst_loc center"
     else:
         src_file, dst_file = Path(f"{stem}_src.nc"), Path(f"{stem}_dst.nc")
-        for h, path in ((s, src_file), (d, dst_file)):
-            _write_cf_grid(h, path)
+        for grid, path in ((src_grid, src_file), (dst_grid, dst_file)):
+            _write_esmf_grid_file(grid, path)
         options = " --src_coordinates lon,lat --dst_coordinates lon,lat"
-        if s.mask is not None:
+        if src_grid.mask is not None:
             options += " --src_missingvalue mask_var"
-        if d.mask is not None:
+        if dst_grid.mask is not None:
             options += " --dst_missingvalue mask_var"
         if periodic is None:
-            periodic = s.kind == "rectilinear" and _covers_globe(np.sort(s.lon))[0]
+            periodic = (
+                src_grid.kind == "rectilinear"
+                and _covers_globe(np.sort(src_grid.lon))[0]
+            )
         if not periodic:
             options += " --src_regional"
-        if not (d.kind == "rectilinear" and _covers_globe(np.sort(d.lon))[0]):
+        if not (
+            dst_grid.kind == "rectilinear" and _covers_globe(np.sort(dst_grid.lon))[0]
+        ):
             options += " --dst_regional"
     options += " --ignore_unmapped --netcdf4"
     if ignore_degenerate:
@@ -611,7 +634,7 @@ def _offline(src, dst, s, d, method, weights_file, periodic, ignore_degenerate):
 # ----------------------------------------------------------------------------------
 
 
-def _load(source, method, shape_in, shape_out):
+def _read_weights_file(source, method, shape_in, shape_out):
     """(matrix, extra, backend) from a weights file or Dataset made for this regrid."""
     n_in, n_out = int(np.prod(shape_in)), int(np.prod(shape_out))
     name = "The weights Dataset" if isinstance(source, xr.Dataset) else str(source)
@@ -642,15 +665,15 @@ def _load(source, method, shape_in, shape_out):
         return matrix, extra, ds.attrs.get("mom6_forge_backend")
 
 
-def _write_cf_grid(h, path):
+def _write_esmf_grid_file(grid, path):
     """A CF lon/lat file that ESMF_RegridWeightGen reads as a GRIDSPEC grid."""
-    dims = ("nj", "ni") if h.kind == "curvilinear" else None
-    lon = xr.DataArray(h.lon, dims=dims or ("lon",))
-    lat = xr.DataArray(h.lat, dims=dims or ("lat",))
+    dims = ("nj", "ni") if grid.kind == "curvilinear" else None
+    lon = xr.DataArray(grid.lon, dims=dims or ("lon",))
+    lat = xr.DataArray(grid.lat, dims=dims or ("lat",))
     out = xr.Dataset(coords={"lon": lon, "lat": lat})
     encoding = {}
-    if h.mask is not None:  # ESMF masks the points where this variable is missing
-        out["mask_var"] = (dims or ("lat", "lon"), np.where(h.mask, 1.0, -9999.0))
+    if grid.mask is not None:  # ESMF masks the points where this variable is missing
+        out["mask_var"] = (dims or ("lat", "lon"), np.where(grid.mask, 1.0, -9999.0))
         out["mask_var"].attrs["coordinates"] = "lon lat"
         encoding["mask_var"] = {"_FillValue": -9999.0}  # not NaN: NaN never matches
     out.lon.attrs.update(units="degrees_east", standard_name="longitude")
@@ -664,7 +687,7 @@ def _write_cf_grid(h, path):
 # ----------------------------------------------------------------------------------
 
 
-def _finish(matrix, shape_in, shape_out, dst_mask):
+def _drop_nan_weights_and_masked_rows(matrix, shape_in, shape_out, dst_mask):
     """CSR weights, without the NaN entries xESMF uses to mark unmapped rows, and with no
     weights on masked destination points (every backend, so also where xESMF ignores
     masks). Zero weights stay: as in ESMF, a NaN source value with a zero weight still
@@ -678,7 +701,7 @@ def _finish(matrix, shape_in, shape_out, dst_mask):
     return sparse.csr_matrix((m.data[keep], (m.row[keep], m.col[keep])), shape=m.shape)
 
 
-def _sorted_axis(axis):
+def _sort_axis(axis):
     """(order, sorted) for a strictly monotonic 1-D axis: sorted[k] = axis[order[k]]."""
     axis = np.asarray(axis, dtype=float)
     order = np.argsort(axis, kind="stable")
@@ -697,7 +720,7 @@ def _covers_globe(lon_sorted):
     return abs(span + step - 360.0) < step / 2, False
 
 
-def _wraps(lon_sorted, periodic, method):
+def _native_wraps_longitude(lon_sorted, periodic, method):
     """Whether the native backend wraps the source in longitude. Nearest neighbour
     always does when the source goes round the globe, as ESMF's does."""
     covers = _covers_globe(lon_sorted)[0]
@@ -709,7 +732,7 @@ def _wraps(lon_sorted, periodic, method):
     return covers if (periodic is None or method == "nearest_s2d") else bool(periodic)
 
 
-def _into_window(x, lon_sorted, wrap):
+def _shift_into_source_lon_range(x, lon_sorted, wrap):
     """Destination longitudes shifted by whole turns into the source's longitude range."""
     if wrap:
         return (x - lon_sorted[0]) % 360.0 + lon_sorted[0]
@@ -717,7 +740,7 @@ def _into_window(x, lon_sorted, wrap):
     return (x - mid + 180.0) % 360.0 - 180.0 + mid
 
 
-def _bracket(axis, x, wrap):
+def _neighbours_and_fraction(axis, x, wrap):
     """Left/right neighbours (i0, i1) of each x on a sorted axis, and the fraction f of
     the way from i0 to i1."""
     ext = np.append(axis, axis[0] + 360.0) if wrap else axis
@@ -727,18 +750,14 @@ def _bracket(axis, x, wrap):
     return i0, i1, f
 
 
-def _nearest(axis, x, wrap):
+def _nearest_index(axis, x, wrap):
     """Index of the axis value nearest to each x (between midpoints)."""
     ext = np.append(axis, axis[0] + 360.0) if wrap else axis
     i = np.searchsorted((ext[1:] + ext[:-1]) / 2, x)
     return i % axis.size if wrap else np.clip(i, 0, axis.size - 1)
 
 
-def _is_path(x):
-    return isinstance(x, (str, Path))
-
-
-def _mesh_size(path):
+def _mesh_element_count(path):
     with xr.open_dataset(path) as ds:
         if "elementCount" not in ds.sizes:
             raise ValueError(
@@ -747,6 +766,6 @@ def _mesh_size(path):
         return int(ds.sizes["elementCount"])
 
 
-def _say(verbose, message):
+def _print_if(verbose, message):
     if verbose:
         print(message)
