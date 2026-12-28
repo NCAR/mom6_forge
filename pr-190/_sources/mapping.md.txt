@@ -93,26 +93,26 @@ side is honoured; masked destination points come out as NaN.
 
 | Backend | Use | Methods | Needs |
 |---|---|---|---|
-| `native` | source with 1-D `lon` and `lat` (GLORYS, GEBCO, TPXO, chlorophyll) | `bilinear`, `nearest_s2d`, `cressman` | nothing beyond numpy/scipy |
+| `native` | unmasked source with 1-D `lon` and `lat` (GLORYS, GEBCO, TPXO, chlorophyll) | `bilinear`, `nearest_s2d`, `cressman` | nothing beyond numpy/scipy |
 | `xesmf` | any source, including curvilinear ones and lists of points | every xESMF method | xesmf, esmpy |
 | `esmpy` | ESMF mesh files, with their element masks | `nearest_s2d`, `nearest_d2s` | esmpy (mpi4py under `mpirun`) |
 | `offline` | regrids too large for one process | anything `ESMF_RegridWeightGen` does | ESMF in a batch job |
 
-The default, `auto`, uses `native` when it can (it builds weights in milliseconds
-and closely matches xESMF's bilinear), `esmpy` for mesh
-files, and `xesmf` otherwise. `native` works in longitude-latitude space, where
-xESMF works on the sphere; on a 1/12-degree source the two differ by less than
-1e-3 of the field's own variation. With a source mask, `native` follows ESMF's
-rule (a destination point is unmapped if any corner of its source cell is
-masked); a handful of points next to a mask can still fall on different sides of
-it, because ESMF's cell edges are great circles.
+The default, `auto`, uses `native` when it can, `esmpy` for mesh files, and
+`xesmf` otherwise. `native` builds weights in milliseconds but only for the
+simple case: no source mask and, for `bilinear`, every destination point inside
+the source. Anything else (a masked source, a model grid reaching past the
+source's last latitude) goes to `xesmf`. `native` works in longitude-latitude
+space, where xESMF works on the sphere; on a 1/12-degree source the two differ by
+less than 1e-3 of the field's own variation.
 
 ### Weights files
 
-With `weights_file=...`, `build_weights` loads the file when it was made for the
-same source grid, destination grid, method and masks; otherwise it builds the
-weights and writes them there. A file that cannot be read is rebuilt. The file
-uses xESMF's layout (`S`, `row`, `col`), so xESMF and ESMF read it too.
+With `weights_file=...`, `build_weights` loads the file if it exists, and
+otherwise builds the weights and writes them there. A file made for a different
+number of points or another method is an error; a file made for another grid
+of the same size is not caught, so delete the file when the grid changes. The
+file uses xESMF's layout (`S`, `row`, `col`), so xESMF and ESMF read it too.
 
 ### Regridding in a batch job
 
@@ -131,14 +131,8 @@ except WeightsPending as pending:
     print(pending)  # the command to run; call again once the job has finished
 ```
 
-`Topo.set_depth_from_xesmf(backend="offline", weights_file=...)` does the same
+`Topo.set_depth_via_regridding(backend="offline", weights_file=...)` does the same
 for bathymetry.
-
-## Regridding a Dataset
-
-`regrid_dataset_via_xesmf` regrids a dataset onto a destination grid through
-`build_weights` (bilinear by default; `backend` picks the backend as above),
-reusing a weights file given as `weights_path` when it matches.
 
 ## Cressman Interpolation
 

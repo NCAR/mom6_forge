@@ -59,7 +59,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#regridding-in-a-batch-job">Regridding in a batch job</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#regridding-a-dataset">Regridding a Dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#cressman-interpolation">Cressman Interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#subsampling-statistics">Subsampling Statistics</a></li>
 </ul>
@@ -194,7 +193,7 @@ side is honoured; masked destination points come out as NaN.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">native</span></code></p></td>
-<td><p>source with 1-D <code class="docutils literal notranslate"><span class="pre">lon</span></code> and <code class="docutils literal notranslate"><span class="pre">lat</span></code> (GLORYS, GEBCO, TPXO, chlorophyll)</p></td>
+<td><p>unmasked source with 1-D <code class="docutils literal notranslate"><span class="pre">lon</span></code> and <code class="docutils literal notranslate"><span class="pre">lat</span></code> (GLORYS, GEBCO, TPXO, chlorophyll)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bilinear</span></code>, <code class="docutils literal notranslate"><span class="pre">nearest_s2d</span></code>, <code class="docutils literal notranslate"><span class="pre">cressman</span></code></p></td>
 <td><p>nothing beyond numpy/scipy</p></td>
 </tr>
@@ -215,20 +214,20 @@ side is honoured; masked destination points come out as NaN.</p>
 </tr>
 </tbody>
 </table>
-<p>The default, <code class="docutils literal notranslate"><span class="pre">auto</span></code>, uses <code class="docutils literal notranslate"><span class="pre">native</span></code> when it can (it builds weights in milliseconds
-and closely matches xESMF’s bilinear), <code class="docutils literal notranslate"><span class="pre">esmpy</span></code> for mesh
-files, and <code class="docutils literal notranslate"><span class="pre">xesmf</span></code> otherwise. <code class="docutils literal notranslate"><span class="pre">native</span></code> works in longitude-latitude space, where
-xESMF works on the sphere; on a 1/12-degree source the two differ by less than
-1e-3 of the field’s own variation. With a source mask, <code class="docutils literal notranslate"><span class="pre">native</span></code> follows ESMF’s
-rule (a destination point is unmapped if any corner of its source cell is
-masked); a handful of points next to a mask can still fall on different sides of
-it, because ESMF’s cell edges are great circles.</p>
+<p>The default, <code class="docutils literal notranslate"><span class="pre">auto</span></code>, uses <code class="docutils literal notranslate"><span class="pre">native</span></code> when it can, <code class="docutils literal notranslate"><span class="pre">esmpy</span></code> for mesh files, and
+<code class="docutils literal notranslate"><span class="pre">xesmf</span></code> otherwise. <code class="docutils literal notranslate"><span class="pre">native</span></code> builds weights in milliseconds but only for the
+simple case: no source mask and, for <code class="docutils literal notranslate"><span class="pre">bilinear</span></code>, every destination point inside
+the source. Anything else (a masked source, a model grid reaching past the
+source’s last latitude) goes to <code class="docutils literal notranslate"><span class="pre">xesmf</span></code>. <code class="docutils literal notranslate"><span class="pre">native</span></code> works in longitude-latitude
+space, where xESMF works on the sphere; on a 1/12-degree source the two differ by
+less than 1e-3 of the field’s own variation.</p>
 <section id="weights-files">
 <h3>Weights files<a class="headerlink" href="#weights-files" title="Link to this heading"></a></h3>
-<p>With <code class="docutils literal notranslate"><span class="pre">weights_file=...</span></code>, <code class="docutils literal notranslate"><span class="pre">build_weights</span></code> loads the file when it was made for the
-same source grid, destination grid, method and masks; otherwise it builds the
-weights and writes them there. A file that cannot be read is rebuilt. The file
-uses xESMF’s layout (<code class="docutils literal notranslate"><span class="pre">S</span></code>, <code class="docutils literal notranslate"><span class="pre">row</span></code>, <code class="docutils literal notranslate"><span class="pre">col</span></code>), so xESMF and ESMF read it too.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">weights_file=...</span></code>, <code class="docutils literal notranslate"><span class="pre">build_weights</span></code> loads the file if it exists, and
+otherwise builds the weights and writes them there. A file made for a different
+number of points or another method is an error; a file made for another grid
+of the same size is not caught, so delete the file when the grid changes. The
+file uses xESMF’s layout (<code class="docutils literal notranslate"><span class="pre">S</span></code>, <code class="docutils literal notranslate"><span class="pre">row</span></code>, <code class="docutils literal notranslate"><span class="pre">col</span></code>), so xESMF and ESMF read it too.</p>
 </section>
 <section id="regridding-in-a-batch-job">
 <h3>Regridding in a batch job<a class="headerlink" href="#regridding-in-a-batch-job" title="Link to this heading"></a></h3>
@@ -245,15 +244,9 @@ same <code class="docutils literal notranslate"><span class="pre">weights_file</
     <span class="nb">print</span><span class="p">(</span><span class="n">pending</span><span class="p">)</span>  <span class="c1"># the command to run; call again once the job has finished</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">Topo.set_depth_from_xesmf(backend=&quot;offline&quot;,</span> <span class="pre">weights_file=...)</span></code> does the same
+<p><code class="docutils literal notranslate"><span class="pre">Topo.set_depth_via_regridding(backend=&quot;offline&quot;,</span> <span class="pre">weights_file=...)</span></code> does the same
 for bathymetry.</p>
 </section>
-</section>
-<section id="regridding-a-dataset">
-<h2>Regridding a Dataset<a class="headerlink" href="#regridding-a-dataset" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">regrid_dataset_via_xesmf</span></code> regrids a dataset onto a destination grid through
-<code class="docutils literal notranslate"><span class="pre">build_weights</span></code> (bilinear by default; <code class="docutils literal notranslate"><span class="pre">backend</span></code> picks the backend as above),
-reusing a weights file given as <code class="docutils literal notranslate"><span class="pre">weights_path</span></code> when it matches.</p>
 </section>
 <section id="cressman-interpolation">
 <h2>Cressman Interpolation<a class="headerlink" href="#cressman-interpolation" title="Link to this heading"></a></h2>

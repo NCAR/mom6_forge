@@ -118,7 +118,7 @@ yourself.
     (`direct_cressman_interp`)
   - none
 * - `'xesmf'`
-  - Direct regrid of the source dataset (`set_depth_from_xesmf`, through `regridding.build_weights`)
+  - Direct regrid of the source dataset (`set_depth_via_regridding`, through `regridding.build_weights`)
   - honors `regridding_method` (default `'bilinear'`)
 * - `None` (default)
   - Auto-pick `'cressman'` or `'xesmf'` from `diagnose_resolution()`
