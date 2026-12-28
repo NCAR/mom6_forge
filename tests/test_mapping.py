@@ -624,25 +624,29 @@ def _global_source_and_rotated_grid(masks=False):
 
 
 @pytest.mark.parametrize(
-    "method, masks",
+    "method, dst_mask",
     [("bilinear", False), ("bilinear", True), ("nearest_s2d", False)],
 )
-def test_build_weights_native_matches_xesmf(method, masks):
-    """Per-axis weights from a lon-lat source give xESMF's answer, masks and the
-    180-degree seam included."""
+def test_build_weights_native_matches_xesmf(method, dst_mask):
+    """Per-axis weights from a lon-lat source give xESMF's answer across the
+    180-degree seam; a masked source goes to xESMF."""
     from mom6_forge.regridding import apply_weights, build_weights
 
-    src, dst = _global_source_and_rotated_grid(masks)
-    native = build_weights(src, dst, method, backend="native", verbose=False)
+    src, dst = _global_source_and_rotated_grid(masks=True)
+    assert build_weights(src, dst, method, verbose=False).backend == "xesmf"
+    src = src.drop_vars("mask")
+    if not dst_mask:
+        dst = dst.drop_vars("mask")
+    native = build_weights(src, dst, method, verbose=False)
     xesmf = build_weights(src, dst, method, backend="xesmf", verbose=False)
+    assert native.backend == "native"
 
     a = apply_weights(native, src.f).values
     b = apply_weights(xesmf, src.f).values
-    both = np.isfinite(a) & np.isfinite(b)
-    # Lon-lat and great-circle cell edges can disagree for a few points by a mask.
-    assert (np.isfinite(a) != np.isfinite(b)).sum() <= 0.01 * a.size
+    assert (np.isfinite(a) == np.isfinite(b)).all()
+    both = np.isfinite(a)
     assert np.abs(a - b)[both].max() < (1e-4 if method == "bilinear" else 0.05)
-    if masks:
+    if dst_mask:
         assert np.isnan(a[dst["mask"].values == 0]).all()
 
 
@@ -665,8 +669,8 @@ def test_build_weights_masks_reach_esmf_for_points():
 
 
 def test_build_weights_file_reuse_and_offline(tmp_path):
-    """A weights file is reused when it matches, rebuilt when the grid changes, and
-    the offline backend stops with the ESMF command until the file exists."""
+    """A weights file is used when it exists, refused when made for another size of
+    grid, and the offline backend stops with the ESMF command until the file exists."""
     from mom6_forge.regridding import WeightsPending, build_weights
 
     src, dst = _global_source_and_rotated_grid()
@@ -676,9 +680,8 @@ def test_build_weights_file_reuse_and_offline(tmp_path):
     assert again.backend == "native"  # loaded, not rebuilt with xesmf
     assert abs(again.matrix - first.matrix).max() == 0
 
-    moved = dst.assign_coords(lon=dst.lon + 1.0)
-    rebuilt = build_weights(src, moved, weights_file=path, verbose=False)
-    assert abs(rebuilt.matrix - first.matrix).max() > 0
+    with pytest.raises(ValueError, match="Delete the file"):
+        build_weights(src, dst.isel(x=slice(1, None)), weights_file=path, verbose=False)
 
     offline = tmp_path / "offline.nc"
     with pytest.raises(WeightsPending, match="ESMF_RegridWeightGen"):

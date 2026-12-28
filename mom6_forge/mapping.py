@@ -1191,82 +1191,38 @@ def gen_rof_maps(
     print("Done generating runoff to ocean mapping file(s).")
 
 
-def regrid_dataset(
+def regrid_dataset_via_xesmf(
     input_dataset,
     output_dataset,
-    regridding_method=None,
+    regridding_method="bilinear",
     write_to_file=False,
     output_path=Path("regridded_dataset.nc"),
     weights_path=None,
     reuse_weights=False,
     locstream_out=False,
     periodic=False,
-    backend="auto",
 ):
-    """
-    Regrids ``input_dataset`` onto ``output_dataset``, a template for the regridded product,
-    through ``regridding.build_weights``, with the backend it picks unless ``backend``
-    is given.
-
-    Args:
-        input_dataset (Xarray Dataset): original dataset with ``lon`` and ``lat``.
-        output_dataset (Xarray Dataset): Template for the regridded dataset.
-        regridding_method (Optional[str]): Regridding method. Defaults to bilinear.
-        write_to_file (Optional[bool]): Save the result to ``output_path``. Defaults to ``False``.
-        output_path (Optional[str]): Where to save the result if ``write_to_file``.
-        weights_path (Optional[str or xr.Dataset]): Weights file: reused when it matches the
-            source, destination and method, otherwise written. A Dataset of weights is used as is.
-        reuse_weights (Optional[bool]): Require ``weights_path`` to exist already. Defaults to False.
-        locstream_out (Optional[bool]): Unused; a list of points is recognised from its
-            coordinates. Kept for compatibility.
-        periodic (Optional[bool]): Whether the source wraps around in longitude. Defaults to False.
-        backend (Optional[str]): ``build_weights`` backend. Defaults to ``"auto"``.
-    Returns:
-        regridded_dataset (Xarray.Dataset):
-    """
-
-    if regridding_method is None:
-        regridding_method = "bilinear"
-
-    input_dataset = input_dataset.load()
-
-    if reuse_weights and (
-        weights_path is None
-        or not (isinstance(weights_path, xr.Dataset) or Path(weights_path).exists())
-    ):
-        raise FileNotFoundError(
-            f"reuse_weights=True needs an existing weights_path, got {weights_path!r}."
-        )
-
-    weights = build_weights(
-        input_dataset,
-        output_dataset,
-        method=regridding_method,
-        backend=backend,
-        weights_file=weights_path,
-        periodic=periodic,
-    )
-    dataset = apply_weights(weights, input_dataset)
-
-    if write_to_file:
-        dataset.to_netcdf(
-            output_path,
-            mode="w",
-            engine="netcdf4",
-        )
-
-    return dataset
-
-
-def regrid_dataset_via_xesmf(*args, **kwargs):
-    """Deprecated alias for :func:`regrid_dataset`."""
+    """Deprecated: use ``regridding.build_weights`` and ``regridding.apply_weights``.
+    ``reuse_weights`` and ``locstream_out`` are ignored: an existing ``weights_path`` is
+    always used, and a list of points is recognised from its coordinates."""
     warnings.warn(
-        "regrid_dataset_via_xesmf() is deprecated; use regrid_dataset(). "
+        "regrid_dataset_via_xesmf() is deprecated; use "
+        "apply_weights(build_weights(src, dst, method), src) from mom6_forge.regridding. "
         "It will be removed in a future release.",
         DeprecationWarning,
         stacklevel=2,
     )
-    return regrid_dataset(*args, **kwargs)
+    weights = build_weights(
+        input_dataset,
+        output_dataset,
+        method=regridding_method or "bilinear",
+        weights_file=weights_path,
+        periodic=periodic,
+    )
+    dataset = apply_weights(weights, input_dataset.load())
+    if write_to_file:
+        dataset.to_netcdf(output_path, mode="w", engine="netcdf4")
+    return dataset
 
 
 def compute_cressman_weights(
@@ -1570,9 +1526,8 @@ def regrid_dataset_via_cressman(
         Must have 2D variables or coordinates ``lon``, ``lat``, ``area``, and
         ``mask`` of shape (ny_dst, nx_dst).
     weights_path : str or Path or None
-        ESMF-compatible weights netCDF. Reused if it was made for the same source depths,
-        grid and parameters, otherwise (re)written. If ``None`` (default), the weights are
-        kept in memory and nothing is written.
+        ESMF-compatible weights netCDF: used if it exists, otherwise written. If ``None``
+        (default), the weights are kept in memory and nothing is written.
     smooth_scl : float
         Cressman smoothing scale multiplier. Default ``2.0``.
     cressman_exp : float

@@ -22,7 +22,6 @@ from pathlib import Path
 from mom6_forge.edit_command import *
 from mom6_forge.command_manager import TopoCommandManager, CommandType
 from mom6_forge.mapping import (
-    regrid_dataset,
     regrid_with_subsampling,
     regrid_dataset_via_cressman,
 )
@@ -1506,8 +1505,8 @@ class Topo:
                 inputs and an ``ESMF_RegridWeightGen`` command for a batch job and stops;
                 call again with the same ``weights_file`` once the job has run.
                 Default: ``'auto'``.
-            weights_file (str or Path, optional): Reuse the weights from this file when it
-                matches, otherwise write them here. Required for ``backend='offline'``.
+            weights_file (str or Path, optional): Use the weights in this file if it exists,
+                otherwise write them here. Required for ``backend='offline'``.
 
         """
         print(
@@ -1535,16 +1534,15 @@ class Topo:
         # circle: global and tripolar grids as well as polar caps, whose rim
         # crosses the antimeridian. Without it, destination cells between the
         # source's last and first column get no data.
-        self.depth = regrid_dataset(
-            input_dataset=self.src_bathymetry_dataset,
-            output_dataset=self.destination_bathymetry,
-            regridding_method=regridding_method,
-            write_to_file=write_to_file,
-            output_path=output_dir / "bathymetry_unfinished.nc",
-            periodic=self.src.is_periodic,
-            weights_path=weights_file,
+        weights = build_weights(
+            self.src_bathymetry_dataset,
+            self.destination_bathymetry,
+            method=regridding_method,
             backend=backend,
-        )["depth"]
+            weights_file=weights_file,
+            periodic=self.src.is_periodic,
+        )
+        self.depth = apply_weights(weights, self.src_bathymetry_dataset["depth"].load())
         if write_to_file:
             self.write_topo_file(
                 output_dir / "bathymetry_unfinished.nc"
