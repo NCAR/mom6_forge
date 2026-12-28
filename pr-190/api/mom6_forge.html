@@ -1784,8 +1784,9 @@ source point, on the destination grid (<code class="docutils literal notranslate
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code></dt><dd><p>mom6_forge’s own numpy code for the common, simple case: <code class="docutils literal notranslate"><span class="pre">bilinear</span></code> or
 <code class="docutils literal notranslate"><span class="pre">nearest_s2d</span></code> from a source with 1-D <code class="docutils literal notranslate"><span class="pre">lon</span></code> and <code class="docutils literal notranslate"><span class="pre">lat</span></code> and no mask, found along
-each axis separately; for <code class="docutils literal notranslate"><span class="pre">bilinear</span></code>, every destination point must lie inside the
-source. Also <code class="docutils literal notranslate"><span class="pre">cressman</span></code>.</p>
+each axis separately. For <code class="docutils literal notranslate"><span class="pre">bilinear</span></code>, every destination point must lie inside the
+source, unless the source goes round the globe: then, as in ESMF, it is extended to
+the poles with the mean of its first and last latitude rows. Also <code class="docutils literal notranslate"><span class="pre">cressman</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">&quot;xesmf&quot;</span></code></dt><dd><p>xESMF in this process: any source (curvilinear, points, masked), every xESMF method.</p>
 </dd>

@@ -217,8 +217,10 @@ side is honoured; masked destination points come out as NaN.</p>
 <p>The default, <code class="docutils literal notranslate"><span class="pre">auto</span></code>, uses <code class="docutils literal notranslate"><span class="pre">native</span></code> when it can, <code class="docutils literal notranslate"><span class="pre">esmpy</span></code> for mesh files, and
 <code class="docutils literal notranslate"><span class="pre">xesmf</span></code> otherwise. <code class="docutils literal notranslate"><span class="pre">native</span></code> builds weights in milliseconds but only for the
 simple case: no source mask and, for <code class="docutils literal notranslate"><span class="pre">bilinear</span></code>, every destination point inside
-the source. Anything else (a masked source, a model grid reaching past the
-source’s last latitude) goes to <code class="docutils literal notranslate"><span class="pre">xesmf</span></code>. <code class="docutils literal notranslate"><span class="pre">native</span></code> works in longitude-latitude
+the source. A source that goes round the globe is, as in ESMF, extended to the
+poles with the mean of its first and last latitude rows, so GLORYS (which stops
+at 80S) still covers a global model grid. Anything else (a masked source, a model
+grid reaching past a regional source) goes to <code class="docutils literal notranslate"><span class="pre">xesmf</span></code>. <code class="docutils literal notranslate"><span class="pre">native</span></code> works in longitude-latitude
 space, where xESMF works on the sphere; on a 1/12-degree source the two differ by
 less than 1e-3 of the field’s own variation.</p>
 <section id="weights-files">
