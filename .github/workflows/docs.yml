@@ -30,9 +30,6 @@ jobs:
           cache-downloads: true
           micromamba-version: "latest"
 
-      - name: Install Pandoc
-        run: sudo apt-get install -y pandoc
-
       - name: Build Sphinx docs
         shell: bash -l {0}
         run: |
