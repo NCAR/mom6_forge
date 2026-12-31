@@ -9,6 +9,7 @@
   <title>Welcome to mom6_forge documentation! &mdash; mom6_forge 0.3.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -16,7 +17,6 @@
       <script src="_static/documentation_options.js?v=4621528c"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -42,21 +42,40 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Get Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart Guide</a></li>
-<li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="mapping.html">Regridding &amp; Mapping</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks.html">Notebooks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/2_equatorial_res.html">Spherical grid with equatorial refinement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/4_ingest_landmask.html">Applying an existing land fraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/5_modify_existing.html">Modify existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping_files.html">Generate Mapping Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Python API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping.html">Regridding &amp; Mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_reference.html">Grids</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output_files.html">Output Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api/modules.html">mom6_forge</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Contributing:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
 </ul>
@@ -91,7 +110,7 @@
 to be used within the <strong>“CESM Simpler Models”</strong> framework. Follow the links below
 to learn more about available tools.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Get Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="installation.html#prerequisite">Prerequisite</a></li>
@@ -108,6 +127,37 @@ to learn more about available tools.</p>
 <li class="toctree-l2"><a class="reference internal" href="quickstart.html#further-steps">Further steps</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/1_spherical_grid.html">Spherical grid with an idealized bathymetry</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/1_spherical_grid.html#import-modules">1. Import Modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/1_spherical_grid.html#create-a-horizontal-mom6-grid">2. Create a horizontal MOM6 grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/1_spherical_grid.html#configure-the-bathymetry">3. Configure the bathymetry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/1_spherical_grid.html#save-the-grid-and-bathymetry-files">4. Save the grid and bathymetry files</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/2_equatorial_res.html">Spherical grid with equatorial refinement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/4_ingest_landmask.html">Applying an existing land fraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/5_modify_existing.html">Modify existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping_files.html">Generate Mapping Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="grid_concepts.html#avoiding-singularity-points"><em>Avoiding singularity points</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="grid_concepts.html#supergrid"><em>Supergrid</em></a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="bathymetry_workflow.html#resolution-diagnosis">Resolution Diagnosis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="bathymetry_workflow.html#masking-methods">Masking Methods</a></li>
@@ -119,39 +169,52 @@ to learn more about available tools.</p>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="mapping.html">Regridding &amp; Mapping</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="mapping.html#esmf-meshes">ESMF Meshes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mapping.html#runoff-mapping">Runoff Mapping</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mapping.html#generating-a-mapping-file">Generating a Mapping File</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mapping.html#regridding-a-dataset">Regridding a Dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mapping.html#cressman-interpolation">Cressman Interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mapping.html#subsampling-statistics">Subsampling Statistics</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks.html">Notebooks</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/2_equatorial_res.html">Spherical grid with equatorial refinement</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/4_ingest_landmask.html">Applying an existing land fraction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/5_modify_existing.html">Modify existing MOM6 grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="topo_version_control.html#undo-redo">Undo &amp; Redo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="topo_version_control.html#how-it-works">How It Works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="topo_version_control.html#topo-git-functionality-and-how-to-use-it">Topo Git Functionality and How to Use It</a></li>
+<li class="toctree-l2"><a class="reference internal" href="topo_version_control.html#nuances-initialization-naming-etc">Nuances (Initialization, Naming, etc.)</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
-<li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="widgets.html#creators">Creators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="widgets.html#topo-topoeditor-edits">Topo &amp; TopoEditor Edits</a></li>
-<li class="toctree-l2"><a class="reference internal" href="widgets.html#undo-redo">Undo &amp; Redo</a></li>
-<li class="toctree-l2"><a class="reference internal" href="widgets.html#how-it-works">How It Works</a></li>
-<li class="toctree-l2"><a class="reference internal" href="widgets.html#topo-git-functionality-and-how-to-use-it">Topo Git Functionality and How to Use It</a></li>
-<li class="toctree-l2"><a class="reference internal" href="widgets.html#nuances-initialization-naming-etc">Nuances (Initialization, Naming, etc.)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#what-is-cressman-interpolation">What is Cressman interpolation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#setup">1. Setup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#the-cressman-weight-function">2. The Cressman weight function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#smoothing-radius-l-for-each-cell">3. Smoothing radius $L$ for each cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#the-kdtree-finding-source-pixels-within-radius-l">4. The KDTree — finding source pixels within radius $L$</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#the-sparse-weight-matrix">5. The sparse weight matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#iterative-neighbour-fill">6. Iterative neighbour fill</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#putting-it-all-together-cressman-interp">7. Putting it all together: <code class="docutils literal notranslate"><span class="pre">cressman_interp</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/8_cressman_interpolation.html#summary">Summary</a></li>
 </ul>
 </li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Python API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_reference.html">Grids</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="grid_reference.html#grid-arguments"><em>Grid Arguments</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="grid_reference.html#alternative-grid-constructors"><em>Alternative Grid Constructors</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="grid_reference.html#grid-metrics-and-attributes"><em>Grid Metrics and Attributes</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="grid_reference.html#vgrid-attributes"><em>VGrid Attributes</em></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="output_files.html">Output Files</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="output_files.html#supergrid-file"><em>Supergrid File</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="output_files.html#topography-bathymetry-file"><em>Topography (Bathymetry) File</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="output_files.html#cice-grid-file"><em>CICE grid file</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="output_files.html#esmf-mesh-file"><em>ESMF Mesh file</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="output_files.html#ww3-wavewatch-iii-input-files"><em>WW3 (WaveWatch III) Input Files</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="output_files.html#scrip-grid-file"><em>SCRIP Grid File</em></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api/modules.html">mom6_forge</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/mom6_forge.html">mom6_forge package</a></li>
 </ul>
@@ -159,7 +222,7 @@ to learn more about available tools.</p>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Contributing:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="contributing.html#running-the-tests">Running the Tests</a></li>

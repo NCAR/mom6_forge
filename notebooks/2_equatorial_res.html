@@ -9,7 +9,7 @@
   <title>Spherical grid with equatorial refinement &mdash; mom6_forge 0.3.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -17,9 +17,6 @@
       <script src="../_static/documentation_options.js?v=4621528c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
-      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -46,44 +43,53 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
-<ul class="current">
+              <p class="caption" role="heading"><span class="caption-text">Get Started</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart Guide</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../bathymetry_workflow.html">Bathymetry Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../mapping.html">Regridding &amp; Mapping</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../notebooks.html">Notebooks</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Spherical grid with equatorial refinement</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#1.-Import-Modules">1. Import Modules</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#2.-Create-a-horizontal-MOM6-grid">2. Create a horizontal MOM6 grid</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Plot-grid-properties:">Plot grid properties:</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Customize-the-grid-resolution-around-the-equator"><em>Customize the grid resolution around the equator</em></a></li>
+<li class="toctree-l1"><a class="reference internal" href="1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Spherical grid with equatorial refinement</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#import-modules">1. Import Modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#create-a-horizontal-mom6-grid">2. Create a horizontal MOM6 grid</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#plot-grid-properties">Plot grid properties:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#customize-the-grid-resolution-around-the-equator"><em>Customize the grid resolution around the equator</em></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#3.-Configure-the-bathymetry">3. Configure the bathymetry</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#flat-bottom-bathymetry"><em>flat bottom bathymetry</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#configure-the-bathymetry">3. Configure the bathymetry</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#flat-bottom-bathymetry"><em>flat bottom bathymetry</em></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#4.-Save-the-grid-and-bathymetry-files">4. Save the grid and bathymetry files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#save-the-grid-and-bathymetry-files">4. Save the grid and bathymetry files</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
-<li class="toctree-l2"><a class="reference internal" href="4_ingest_landmask.html">Applying an existing land fraction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="5_modify_existing.html">Modify existing MOM6 grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="7_demo_editors.html">Object Configurators in mom6_forge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="4_ingest_landmask.html">Applying an existing land fraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="5_modify_existing.html">Modify existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="7_demo_editors.html">Object Configurators in mom6_forge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mapping_files.html">Generate Mapping Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../widgets.html">UI  Widgets</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Python API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../grid_concepts.html">Grid Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../bathymetry_workflow.html">Bathymetry Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mapping.html">Regridding &amp; Mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topo_version_control.html">Topo Version Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../grid_reference.html">Grids</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../output_files.html">Output Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/modules.html">mom6_forge</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Contributing:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
 </ul>
@@ -102,7 +108,6 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../notebooks.html">Notebooks</a></li>
       <li class="breadcrumb-item active">Spherical grid with equatorial refinement</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/notebooks/2_equatorial_res.ipynb.txt" rel="nofollow"> View page source</a>
@@ -113,16 +118,14 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Spherical-grid-with-equatorial-refinement">
-<h1>Spherical grid with equatorial refinement<a class="headerlink" href="#Spherical-grid-with-equatorial-refinement" title="Link to this heading"></a></h1>
+  <section id="spherical-grid-with-equatorial-refinement">
+<h1>Spherical grid with equatorial refinement<a class="headerlink" href="#spherical-grid-with-equatorial-refinement" title="Link to this heading"></a></h1>
 <p>In this notebook, we create a spherical grid with uniform resolution. We then increase the resolution around the equator by a factor of two by providing new, custom x and y coordinates array for the supergrid.</p>
-<section id="1.-Import-Modules">
-<h2>1. Import Modules<a class="headerlink" href="#1.-Import-Modules" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%capture</span>
+<section id="import-modules">
+<h2>1. Import Modules<a class="headerlink" href="#import-modules" title="Link to this heading"></a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%capture</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
@@ -130,67 +133,55 @@
 </pre></div>
 </div>
 </div>
-</section>
-<section id="2.-Create-a-horizontal-MOM6-grid">
-<h2>2. Create a horizontal MOM6 grid<a class="headerlink" href="#2.-Create-a-horizontal-MOM6-grid" title="Link to this heading"></a></h2>
-<p>Spherical grid. x coordinates interval= [0, 360] degrees. y coordinates interval = [-80,+80] degrees</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
-</pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Instantiate a MOM6 grid instance</span>
+</section>
+<section id="create-a-horizontal-mom6-grid">
+<h2>2. Create a horizontal MOM6 grid<a class="headerlink" href="#create-a-horizontal-mom6-grid" title="Link to this heading"></a></h2>
+<p>Spherical grid. x coordinates interval= [0, 360] degrees. y coordinates interval = [-80,+80] degrees</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Instantiate a MOM6 grid instance</span>
 <span class="n">grid</span> <span class="o">=</span> <span class="n">Grid</span><span class="p">(</span>
     <span class="n">nx</span>         <span class="o">=</span> <span class="mi">180</span><span class="p">,</span>         <span class="c1"># Number of grid points in x direction</span>
     <span class="n">ny</span>         <span class="o">=</span> <span class="mi">80</span><span class="p">,</span>          <span class="c1"># Number of grid points in y direction</span>
     <span class="n">lenx</span>       <span class="o">=</span> <span class="mf">360.0</span><span class="p">,</span>       <span class="c1"># grid length in x direction, e.g., 360.0 (degrees)</span>
     <span class="n">leny</span>       <span class="o">=</span> <span class="mi">160</span><span class="p">,</span>         <span class="c1"># grid length in y direction</span>
     <span class="n">cyclic_x</span>   <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>      <span class="c1"># reentrant, spherical domain</span>
-    <span class="n">ystart</span>     <span class="o">=</span> <span class="o">-</span><span class="mi">80</span>          <span class="c1"># start/end 10 degrees above/below poles to avoid singularity</span>
+    <span class="n">ystart</span>     <span class="o">=</span> <span class="o">-</span><span class="mi">80</span>          <span class="c1"># start/end 10 degrees above/below poles to avoid singularity </span>
 <span class="p">)</span>
 </pre></div>
 </div>
 </div>
-<section id="Plot-grid-properties:">
-<h3>Plot grid properties:<a class="headerlink" href="#Plot-grid-properties:" title="Link to this heading"></a></h3>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
-</pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlat</span><span class="o">.</span><span class="n">plot</span><span class="p">();</span>
-</pre></div>
-</div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_2_equatorial_res_6_0.png" src="../_images/notebooks_2_equatorial_res_6_0.png" />
-</div>
-</div>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlon</span><span class="o">.</span><span class="n">plot</span><span class="p">();</span>
+<section id="plot-grid-properties">
+<h3>Plot grid properties:<a class="headerlink" href="#plot-grid-properties" title="Link to this heading"></a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlat</span><span class="o">.</span><span class="n">plot</span><span class="p">();</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/feeda1ef3abfa44f9cf26b024e51d587c42d0538bc6850494e23be2fadfaeca5.png" src="../_images/feeda1ef3abfa44f9cf26b024e51d587c42d0538bc6850494e23be2fadfaeca5.png" />
 </div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_2_equatorial_res_7_0.png" src="../_images/notebooks_2_equatorial_res_7_0.png" />
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlon</span><span class="o">.</span><span class="n">plot</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/4c4fb3b74c6006874d549730bab84d97b9375fe03b2485a021357b5f7a7e5a01.png" src="../_images/4c4fb3b74c6006874d549730bab84d97b9375fe03b2485a021357b5f7a7e5a01.png" />
 </div>
 </div>
 </section>
-<section id="Customize-the-grid-resolution-around-the-equator">
-<h3><em>Customize the grid resolution around the equator</em><a class="headerlink" href="#Customize-the-grid-resolution-around-the-equator" title="Link to this heading"></a></h3>
+<section id="customize-the-grid-resolution-around-the-equator">
+<h3><em>Customize the grid resolution around the equator</em><a class="headerlink" href="#customize-the-grid-resolution-around-the-equator" title="Link to this heading"></a></h3>
 <p>To do so, we provide new x and y coordinate arrays for the supergrid</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># First, define a refinement function along longitutes:</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># First, define a refinement function along longitutes:</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">interpolate</span>
 <span class="n">f</span> <span class="o">=</span> <span class="mf">0.5</span>
 <span class="n">r_y</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">80</span><span class="p">,</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">80</span><span class="p">]</span> <span class="c1"># transition latitudes</span>
@@ -203,19 +194,14 @@
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_2_equatorial_res_9_0.png" src="../_images/notebooks_2_equatorial_res_9_0.png" />
+<div class="cell_output docutils container">
+<img alt="../_images/b26d476615ef2dc52de264fd1510cc2f0348ffbcf77698ee2e180fd81a30a6d5.png" src="../_images/b26d476615ef2dc52de264fd1510cc2f0348ffbcf77698ee2e180fd81a30a6d5.png" />
 </div>
 </div>
 <p>Now apply the above refinement function (<code class="docutils literal notranslate"><span class="pre">r_f_mapped</span></code>) to the y coordinates of the original supergrid:</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">super_dy</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">supergrid</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">grid</span><span class="o">.</span><span class="n">supergrid</span><span class="o">.</span><span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">super_dy</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">supergrid</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">grid</span><span class="o">.</span><span class="n">supergrid</span><span class="o">.</span><span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">super_dy_new</span> <span class="o">=</span> <span class="n">super_dy</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="n">r_f_mapped</span> <span class="o">/</span> <span class="n">r_f_mapped</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="c1"># normalize</span>
 <span class="n">super_y_new</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">supergrid</span><span class="o">.</span><span class="n">y</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">super_y_new</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">supergrid</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">super_dy_new</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
@@ -223,121 +209,84 @@
 </pre></div>
 </div>
 </div>
+</div>
 <p>Update the supergrid:</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">update_supergrid</span><span class="p">(</span><span class="n">xdat</span><span class="p">,</span> <span class="n">ydat</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">update_supergrid</span><span class="p">(</span><span class="n">xdat</span><span class="p">,</span> <span class="n">ydat</span><span class="p">)</span>
-</pre></div>
 </div>
 </div>
 <p>Confirm that the equatorial resolution is increased by a factor of two:</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">dyt</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
-</pre></div>
-</div>
-</div>
-<div class="nboutput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
-</pre></div>
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-&lt;matplotlib.collections.QuadMesh at 0x14e297ec3450&gt;
-</pre></div></div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_2_equatorial_res_15_1.png" src="../_images/notebooks_2_equatorial_res_15_1.png" />
-</div>
-</div>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlat</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">nx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">dyt</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.collections.QuadMesh at 0x14e297ec3450&gt;
 </pre></div>
 </div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-[&lt;matplotlib.lines.Line2D at 0x14e298091ad0&gt;]
-</pre></div></div>
+<img alt="../_images/fa3e3c5e100715091fb3c0103928c9895f11426b701f6bddef11be5537a9ff39.png" src="../_images/fa3e3c5e100715091fb3c0103928c9895f11426b701f6bddef11be5537a9ff39.png" />
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
 </div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_2_equatorial_res_16_1.png" src="../_images/notebooks_2_equatorial_res_16_1.png" />
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlat</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">nx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[&lt;matplotlib.lines.Line2D at 0x14e298091ad0&gt;]
+</pre></div>
+</div>
+<img alt="../_images/e7a850bf0858e168a00091c7db4f894eb92290e3fbca866b0357d69c878b3909.png" src="../_images/e7a850bf0858e168a00091c7db4f894eb92290e3fbca866b0357d69c878b3909.png" />
 </div>
 </div>
 </section>
 </section>
-<section id="3.-Configure-the-bathymetry">
-<h2>3. Configure the bathymetry<a class="headerlink" href="#3.-Configure-the-bathymetry" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Instantiate a Topo object associated with the horizontal grid object (grid).</span>
+<section id="configure-the-bathymetry">
+<h2>3. Configure the bathymetry<a class="headerlink" href="#configure-the-bathymetry" title="Link to this heading"></a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Instantiate a Topo object associated with the horizontal grid object (grid).</span>
 <span class="n">topo</span> <span class="o">=</span> <span class="n">Topo</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">min_depth</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
+</div>
 <section id="flat-bottom-bathymetry">
 <h3><em>flat bottom bathymetry</em><a class="headerlink" href="#flat-bottom-bathymetry" title="Link to this heading"></a></h3>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set the bathymetry to be a flat bottom with a depth of 2000m</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set the bathymetry to be a flat bottom with a depth of 2000m</span>
 <span class="n">topo</span><span class="o">.</span><span class="n">set_flat</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span><span class="o">.</span><span class="n">depth</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span><span class="o">.</span><span class="n">depth</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.collections.QuadMesh at 0x14e294d48110&gt;
 </pre></div>
 </div>
-</div>
-<div class="nboutput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
-</pre></div>
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-&lt;matplotlib.collections.QuadMesh at 0x14e294d48110&gt;
-</pre></div></div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_2_equatorial_res_21_1.png" src="../_images/notebooks_2_equatorial_res_21_1.png" />
+<img alt="../_images/3eb41fb114da8c7347f604cb643f9fe309e7894fa24517461429c5e5d1c4c1a3.png" src="../_images/3eb41fb114da8c7347f604cb643f9fe309e7894fa24517461429c5e5d1c4c1a3.png" />
 </div>
 </div>
 </section>
 </section>
-<section id="4.-Save-the-grid-and-bathymetry-files">
-<h2>4. Save the grid and bathymetry files<a class="headerlink" href="#4.-Save-the-grid-and-bathymetry-files" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># MOM6 supergrid file:</span>
+<section id="save-the-grid-and-bathymetry-files">
+<h2>4. Save the grid and bathymetry files<a class="headerlink" href="#save-the-grid-and-bathymetry-files" title="Link to this heading"></a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># MOM6 supergrid file:</span>
 <span class="n">grid</span><span class="o">.</span><span class="n">write_supergrid_file</span><span class="p">(</span><span class="s2">"./ocean_hgrid_2.nc"</span><span class="p">)</span>
 
 <span class="c1"># MOM6 topography file:</span>
@@ -353,13 +302,6 @@
 <span class="n">topo</span><span class="o">.</span><span class="n">write_esmf_mesh_file</span><span class="p">(</span><span class="s2">"./ESMF_mesh_2.nc"</span><span class="p">);</span>
 </pre></div>
 </div>
-</div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span>
-</pre></div>
 </div>
 </div>
 </section>

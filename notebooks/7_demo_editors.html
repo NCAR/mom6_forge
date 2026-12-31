@@ -9,7 +9,7 @@
   <title>Object Configurators in mom6_forge &mdash; mom6_forge 0.3.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -17,13 +17,10 @@
       <script src="../_static/documentation_options.js?v=4621528c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
-      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Cressman Interpolation Deep Dive" href="8_cressman_interpolation.html" />
+    <link rel="next" title="Channel Width Constraints" href="../channel_widths.html" />
     <link rel="prev" title="Coarsen an existing MOM6 grid" href="6_coarsen_existing.html" /> 
 </head>
 
@@ -46,76 +43,85 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
-<ul class="current">
+              <p class="caption" role="heading"><span class="caption-text">Get Started</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart Guide</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../bathymetry_workflow.html">Bathymetry Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../mapping.html">Regridding &amp; Mapping</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../notebooks.html">Notebooks</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="2_equatorial_res.html">Spherical grid with equatorial refinement</a></li>
-<li class="toctree-l2"><a class="reference internal" href="3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
-<li class="toctree-l2"><a class="reference internal" href="4_ingest_landmask.html">Applying an existing land fraction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="5_modify_existing.html">Modify existing MOM6 grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Object Configurators in mom6_forge</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#Set-up-a-custom-regional-CESM-MOM6-domain-using-object-configurators">Set up a custom regional CESM-MOM6 domain using object configurators</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#SECTION-1:-Using-the-Grid-Creator">SECTION 1: Using the Grid Creator</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#1.-Launching-the-Grid-Creator">1. Launching the Grid Creator</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#2.-Grid-Parameter-Controls">2. Grid Parameter Controls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#3.-Resetting-the-Grid">3. Resetting the Grid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#4.-Saving-and-Loading-Grids">4. Saving and Loading Grids</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Saving">Saving</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Loading">Loading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="2_equatorial_res.html">Spherical grid with equatorial refinement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="4_ingest_landmask.html">Applying an existing land fraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="5_modify_existing.html">Modify existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Object Configurators in mom6_forge</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#set-up-a-custom-regional-cesm-mom6-domain-using-object-configurators">Set up a custom regional CESM-MOM6 domain using object configurators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#section-1-using-the-grid-creator">SECTION 1: Using the Grid Creator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#launching-the-grid-creator">1. Launching the Grid Creator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#grid-parameter-controls">2. Grid Parameter Controls</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#resetting-the-grid">3. Resetting the Grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#saving-and-loading-grids">4. Saving and Loading Grids</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#saving">Saving</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#loading">Loading</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#5.-Grid-Library">5. Grid Library</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#6.-Map-Features">6. Map Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Tips">Tips</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#SECTION-2:-Using-the-Topo-Editor">SECTION 2: Using the Topo Editor</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#1.-Launching-the-Topo-Editor">1. Launching the Topo Editor</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#2.-Interface-Overview">2. Interface Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#3.-Display-Controls">3. Display Controls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#4.-Editing-Topography">4. Editing Topography</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Selecting-and-Editing-Cells">Selecting and Editing Cells</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Basin-Operations">Basin Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#grid-library">5. Grid Library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#map-features">6. Map Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tips">Tips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#section-2-using-the-topo-editor">SECTION 2: Using the Topo Editor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#launching-the-topo-editor">1. Launching the Topo Editor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#interface-overview">2. Interface Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#display-controls">3. Display Controls</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#editing-topography">4. Editing Topography</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#selecting-and-editing-cells">Selecting and Editing Cells</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#basin-operations">Basin Operations</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#5.-Undo,-Redo,-and-Reset">5. Undo, Redo, and Reset</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#6.-Git-Version-Control">6. Git Version Control</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#undo-redo-and-reset">5. Undo, Redo, and Reset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#git-version-control">6. Git Version Control</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#tag">Tag</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#8.-Tips-and-Best-Practices">8. Tips and Best Practices</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#9.-Example-Workflow">9. Example Workflow</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#10.-Troubleshooting">10. Troubleshooting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#SECTION-3:-Using-the-VGrid-Creator">SECTION 3: Using the VGrid Creator</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#1.-Launching-the-VGrid-Creator">1. Launching the VGrid Creator</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id1">2. Interface Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#3.-Editing-Vertical-Grid-Parameters">3. Editing Vertical Grid Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#4.-Plot-Panel">4. Plot Panel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#5.-Saving-and-Loading-VGrids">5. Saving and Loading VGrids</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id2">Saving</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id3">Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tips-and-best-practices">8. Tips and Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#example-workflow">9. Example Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#troubleshooting">10. Troubleshooting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#section-3-using-the-vgrid-creator">SECTION 3: Using the VGrid Creator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#launching-the-vgrid-creator">1. Launching the VGrid Creator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id1">2. Interface Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#editing-vertical-grid-parameters">3. Editing Vertical Grid Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#plot-panel">4. Plot Panel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#saving-and-loading-vgrids">5. Saving and Loading VGrids</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Saving</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Loading</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#6.-VGrid-Library">6. VGrid Library</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#7.-Tips-and-Best-Practices">7. Tips and Best Practices</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#You-have-now-generated-a-regional-CESM-MOM6-domain!">You have now generated a regional CESM-MOM6 domain!</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vgrid-library">6. VGrid Library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">7. Tips and Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#you-have-now-generated-a-regional-cesm-mom6-domain">You have now generated a regional CESM-MOM6 domain!</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mapping_files.html">Generate Mapping Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../widgets.html">UI  Widgets</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Python API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../grid_concepts.html">Grid Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../bathymetry_workflow.html">Bathymetry Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mapping.html">Regridding &amp; Mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../topo_version_control.html">Topo Version Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../grid_reference.html">Grids</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../output_files.html">Output Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/modules.html">mom6_forge</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Contributing:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
 </ul>
@@ -134,7 +140,6 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../notebooks.html">Notebooks</a></li>
       <li class="breadcrumb-item active">Object Configurators in mom6_forge</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/notebooks/7_demo_editors.ipynb.txt" rel="nofollow"> View page source</a>
@@ -145,10 +150,10 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Object-Configurators-in-mom6_forge">
-<h1>Object Configurators in mom6_forge<a class="headerlink" href="#Object-Configurators-in-mom6_forge" title="Link to this heading"></a></h1>
-<section id="Set-up-a-custom-regional-CESM-MOM6-domain-using-object-configurators">
-<h2>Set up a custom regional CESM-MOM6 domain using object configurators<a class="headerlink" href="#Set-up-a-custom-regional-CESM-MOM6-domain-using-object-configurators" title="Link to this heading"></a></h2>
+  <section id="object-configurators-in-mom6-forge">
+<h1>Object Configurators in mom6_forge<a class="headerlink" href="#object-configurators-in-mom6-forge" title="Link to this heading"></a></h1>
+<section id="set-up-a-custom-regional-cesm-mom6-domain-using-object-configurators">
+<h2>Set up a custom regional CESM-MOM6 domain using object configurators<a class="headerlink" href="#set-up-a-custom-regional-cesm-mom6-domain-using-object-configurators" title="Link to this heading"></a></h2>
 <p>These object configurators include:</p>
 <ol class="arabic simple">
 <li><p>A horizontal grid creator (Grid Creator)</p></li>
@@ -157,33 +162,27 @@
 </ol>
 <p>This notebook demonstrates how to use these object configurators to streamline regional CESM-MOM6 domain generation.</p>
 </section>
-<section id="SECTION-1:-Using-the-Grid-Creator">
-<h2>SECTION 1: Using the Grid Creator<a class="headerlink" href="#SECTION-1:-Using-the-Grid-Creator" title="Link to this heading"></a></h2>
+<section id="section-1-using-the-grid-creator">
+<h2>SECTION 1: Using the Grid Creator<a class="headerlink" href="#section-1-using-the-grid-creator" title="Link to this heading"></a></h2>
 <p>We begin by defining a regional MOM6 domain. To do so, we first generate a horizontal grid.</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">load_ext</span> autoreload
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">load_ext</span> autoreload
 <span class="o">%</span><span class="k">autoreload</span> 2
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-The autoreload extension is already loaded. To reload it, use:
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>The autoreload extension is already loaded. To reload it, use:
   %reload_ext autoreload
-</pre></div></div>
-</div>
-<p>We instantiate a <code class="docutils literal notranslate"><span class="pre">Grid</span></code> with the necessary parameters, including resolution, xstart, lenx, ystart, leny, and name.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
+</div>
+</div>
+<p>We instantiate a <code class="docutils literal notranslate"><span class="pre">Grid</span></code> with the necessary parameters, including resolution, xstart, lenx, ystart, leny, and name.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
 <span class="o">%</span><span class="k">matplotlib</span> ipympl
 <span class="n">grid</span> <span class="o">=</span> <span class="n">Grid</span><span class="p">(</span>
   <span class="n">resolution</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
@@ -196,31 +195,26 @@ The autoreload extension is already loaded. To reload it, use:
 </pre></div>
 </div>
 </div>
+</div>
 <p>Once we have instantiated a <code class="docutils literal notranslate"><span class="pre">Grid</span></code> object, we are now ready to use the Grid Creator.</p>
 </section>
-<section id="1.-Launching-the-Grid-Creator">
-<h2>1. Launching the Grid Creator<a class="headerlink" href="#1.-Launching-the-Grid-Creator" title="Link to this heading"></a></h2>
+<section id="launching-the-grid-creator">
+<h2>1. Launching the Grid Creator<a class="headerlink" href="#launching-the-grid-creator" title="Link to this heading"></a></h2>
 <p>First, import and launch the Grid Creator in a notebook cell:</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.grid_creator</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridCreator</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.grid_creator</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridCreator</span>
 <span class="n">Grid_Creator</span> <span class="o">=</span> <span class="n">GridCreator</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
 <span class="n">Grid_Creator</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
-</pre></div>
-</div>
-<div class="output_area docutils container">
+<div class="cell_output docutils container">
 <script type="application/vnd.jupyter.widget-view+json">{"model_id": "bd712d20c9e34606bc8355b8eb64f3bf", "version_major": 2, "version_minor": 0}</script></div>
 </div>
 </section>
-<section id="2.-Grid-Parameter-Controls">
-<h2>2. Grid Parameter Controls<a class="headerlink" href="#2.-Grid-Parameter-Controls" title="Link to this heading"></a></h2>
+<section id="grid-parameter-controls">
+<h2>2. Grid Parameter Controls<a class="headerlink" href="#grid-parameter-controls" title="Link to this heading"></a></h2>
 <p>On the left panel, you’ll find sliders for:</p>
 <ul class="simple">
 <li><p><strong>Resolution</strong>: Set the grid cell size (degrees).</p></li>
@@ -232,22 +226,22 @@ The autoreload extension is already loaded. To reload it, use:
 <p>Adjust these sliders to change the grid geometry. The map on the right updates automatically.</p>
 </section>
 <hr class="docutils" />
-<section id="3.-Resetting-the-Grid">
-<h2>3. Resetting the Grid<a class="headerlink" href="#3.-Resetting-the-Grid" title="Link to this heading"></a></h2>
+<section id="resetting-the-grid">
+<h2>3. Resetting the Grid<a class="headerlink" href="#resetting-the-grid" title="Link to this heading"></a></h2>
 <p>If you want to revert to the original grid parameters, click the <strong>Reset</strong> button.</p>
 </section>
 <hr class="docutils" />
-<section id="4.-Saving-and-Loading-Grids">
-<h2>4. Saving and Loading Grids<a class="headerlink" href="#4.-Saving-and-Loading-Grids" title="Link to this heading"></a></h2>
-<section id="Saving">
-<h3>Saving<a class="headerlink" href="#Saving" title="Link to this heading"></a></h3>
+<section id="saving-and-loading-grids">
+<h2>4. Saving and Loading Grids<a class="headerlink" href="#saving-and-loading-grids" title="Link to this heading"></a></h2>
+<section id="saving">
+<h3>Saving<a class="headerlink" href="#saving" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Enter a <strong>Name</strong> and a <strong>Message</strong> describing your grid.</p></li>
 <li><p>Click <strong>Save Grid</strong> to save your current grid to the library.</p></li>
 </ul>
 </section>
-<section id="Loading">
-<h3>Loading<a class="headerlink" href="#Loading" title="Link to this heading"></a></h3>
+<section id="loading">
+<h3>Loading<a class="headerlink" href="#loading" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Use the <strong>Grids</strong> dropdown to select a previously saved grid.</p></li>
 <li><p>Click <strong>Load Grid</strong> to load it into the creator.</p></li>
@@ -255,16 +249,16 @@ The autoreload extension is already loaded. To reload it, use:
 </section>
 </section>
 <hr class="docutils" />
-<section id="5.-Grid-Library">
-<h2>5. Grid Library<a class="headerlink" href="#5.-Grid-Library" title="Link to this heading"></a></h2>
+<section id="grid-library">
+<h2>5. Grid Library<a class="headerlink" href="#grid-library" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>The <strong>Grids</strong> dropdown lists all saved grids.</p></li>
 <li><p>The details panel shows information about the selected grid (name, date, resolution, size).</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="6.-Map-Features">
-<h2>6. Map Features<a class="headerlink" href="#6.-Map-Features" title="Link to this heading"></a></h2>
+<section id="map-features">
+<h2>6. Map Features<a class="headerlink" href="#map-features" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>The map displays your grid overlaid on coastlines and land.</p></li>
 <li><p>A scale bar is shown for reference.</p></li>
@@ -272,8 +266,8 @@ The autoreload extension is already loaded. To reload it, use:
 </ul>
 </section>
 <hr class="docutils" />
-<section id="Tips">
-<h2>Tips<a class="headerlink" href="#Tips" title="Link to this heading"></a></h2>
+<section id="tips">
+<h2>Tips<a class="headerlink" href="#tips" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Make sure to save your grid before switching to another one.</p></li>
 <li><p>Use descriptive names and messages for easy identification.</p></li>
@@ -282,14 +276,12 @@ The autoreload extension is already loaded. To reload it, use:
 <li><p>When you are happy with the <code class="docutils literal notranslate"><span class="pre">Grid</span></code> you have created, make sure to save it! What is shown in the Grid Creator can be used to instantiate a <code class="docutils literal notranslate"><span class="pre">Topo</span></code> object by doing: <code class="docutils literal notranslate"><span class="pre">grid</span> <span class="pre">=</span> <span class="pre">Grid_Creator.grid</span></code>.</p></li>
 </ul>
 </section>
-<section id="SECTION-2:-Using-the-Topo-Editor">
-<h2>SECTION 2: Using the Topo Editor<a class="headerlink" href="#SECTION-2:-Using-the-Topo-Editor" title="Link to this heading"></a></h2>
+<section id="section-2-using-the-topo-editor">
+<h2>SECTION 2: Using the Topo Editor<a class="headerlink" href="#section-2-using-the-topo-editor" title="Link to this heading"></a></h2>
 <p>Now that we have created a <code class="docutils literal notranslate"><span class="pre">Grid</span></code>, we can now instantiate a <code class="docutils literal notranslate"><span class="pre">Topo</span></code> object.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.topo</span><span class="w"> </span><span class="kn">import</span> <span class="n">Topo</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.topo</span><span class="w"> </span><span class="kn">import</span> <span class="n">Topo</span>
 
 <span class="n">topo</span> <span class="o">=</span> <span class="n">Topo</span><span class="p">(</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">Grid_Creator</span><span class="o">.</span><span class="n">grid</span><span class="p">,</span>
@@ -298,40 +290,34 @@ The autoreload extension is already loaded. To reload it, use:
 </pre></div>
 </div>
 </div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span><span class="o">.</span><span class="n">set_spoon</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span><span class="mi">200</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span><span class="o">.</span><span class="n">set_spoon</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span><span class="mi">200</span><span class="p">)</span>
-</pre></div>
 </div>
 </div>
 <p>Once we have instantiated the <code class="docutils literal notranslate"><span class="pre">Topo</span></code> object and run the set step, we can use the Topo Editor.</p>
 <p>The <strong>Topo Editor</strong> is a powerful interactive tool for editing, managing, and version-controlling ocean model topography files. This guide will walk you through all major features and workflows.</p>
 </section>
-<section id="1.-Launching-the-Topo-Editor">
-<h2>1. Launching the Topo Editor<a class="headerlink" href="#1.-Launching-the-Topo-Editor" title="Link to this heading"></a></h2>
+<section id="launching-the-topo-editor">
+<h2>1. Launching the Topo Editor<a class="headerlink" href="#launching-the-topo-editor" title="Link to this heading"></a></h2>
 <p>First, import and launch the Topo Editor in a notebook cell:</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.topo_editor</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopoEditor</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.topo_editor</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopoEditor</span>
 <span class="n">Topo_Editor</span> <span class="o">=</span> <span class="n">TopoEditor</span><span class="p">(</span><span class="n">topo</span><span class="p">)</span>
 <span class="n">Topo_Editor</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
-</pre></div>
-</div>
-<div class="output_area docutils container">
+<div class="cell_output docutils container">
 <script type="application/vnd.jupyter.widget-view+json">{"model_id": "7ff31e4070e4400a86890a2b7f68ab55", "version_major": 2, "version_minor": 0}</script></div>
 </div>
 </section>
-<section id="2.-Interface-Overview">
-<h2>2. Interface Overview<a class="headerlink" href="#2.-Interface-Overview" title="Link to this heading"></a></h2>
+<section id="interface-overview">
+<h2>2. Interface Overview<a class="headerlink" href="#interface-overview" title="Link to this heading"></a></h2>
 <p>The Topo Editor interface consists of two main panels:</p>
 <ul class="simple">
 <li><p><strong>Left Panel:</strong> Control panel for editing, history, snapshots, and version control.</p></li>
@@ -339,10 +325,10 @@ The autoreload extension is already loaded. To reload it, use:
 </ul>
 </section>
 <hr class="docutils" />
-<section id="3.-Display-Controls">
-<h2>3. Display Controls<a class="headerlink" href="#3.-Display-Controls" title="Link to this heading"></a></h2>
+<section id="display-controls">
+<h2>3. Display Controls<a class="headerlink" href="#display-controls" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Display Mode:</strong>
+<li><p><strong>Display Mode:</strong><br />
 Use the <code class="docutils literal notranslate"><span class="pre">Field</span></code> toggle to switch between:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">depth</span></code>: Shows the bathymetry (depth values).</p></li>
@@ -350,79 +336,55 @@ Use the <code class="docutils literal notranslate"><span class="pre">Field</span
 <li><p><code class="docutils literal notranslate"><span class="pre">basinmask</span></code>: Shows basin labels.</p></li>
 </ul>
 </li>
-<li><p><strong>Min Depth:</strong>
+<li><p><strong>Min Depth:</strong><br />
 Adjust the minimum allowed depth for the domain.</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="4.-Editing-Topography">
-<h2>4. Editing Topography<a class="headerlink" href="#4.-Editing-Topography" title="Link to this heading"></a></h2>
-<section id="Selecting-and-Editing-Cells">
-<h3>Selecting and Editing Cells<a class="headerlink" href="#Selecting-and-Editing-Cells" title="Link to this heading"></a></h3>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Select a Cell:</strong></div>
-<div class="line">Double-click on a cell in the map to select it. The selected cell will be highlighted, and its coordinates and depth will appear in the control panel.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Edit Depth:</strong></div>
-<div class="line">Enter a new value in the <code class="docutils literal notranslate"><span class="pre">Depth</span> <span class="pre">(m)</span></code> field to change the depth of the selected cell.</div>
-</div>
-</li>
-</ul>
-</section>
-<section id="Basin-Operations">
-<h3>Basin Operations<a class="headerlink" href="#Basin-Operations" title="Link to this heading"></a></h3>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Erase Disconnected Basins:</strong></div>
-<div class="line">Removes all basins not connected to the selected cell.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Erase Selected Basin:</strong></div>
-<div class="line">Removes the entire basin associated with the selected cell.</div>
-</div>
-</li>
-</ul>
-</section>
-</section>
-<hr class="docutils" />
-<section id="5.-Undo,-Redo,-and-Reset">
-<h2>5. Undo, Redo, and Reset<a class="headerlink" href="#5.-Undo,-Redo,-and-Reset" title="Link to this heading"></a></h2>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Undo:</strong></div>
-<div class="line">Reverts the last edit.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Redo:</strong></div>
-<div class="line">Re-applies an undone edit.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Reset:</strong></div>
-<div class="line">Restores the topography to its original state.</div>
-</div>
-</li>
-</ul>
-</section>
-<hr class="docutils" />
-<section id="6.-Git-Version-Control">
-<h2>6. Git Version Control<a class="headerlink" href="#6.-Git-Version-Control" title="Link to this heading"></a></h2>
-<p>The Topo Editor supports git-based version control for collaborative workflows.</p>
-<section id="Tag">
-<h3>Tag<a class="headerlink" href="#Tag" title="Link to this heading"></a></h3>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Save Tage:</strong></div>
-<div class="line">Applies the git tag function and saves the tagged topo to your topo folder</div>
-</div>
-</li>
-<li><p><strong>Branch Management:</strong></p>
+<section id="editing-topography">
+<h2>4. Editing Topography<a class="headerlink" href="#editing-topography" title="Link to this heading"></a></h2>
+<section id="selecting-and-editing-cells">
+<h3>Selecting and Editing Cells<a class="headerlink" href="#selecting-and-editing-cells" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>Select a Cell:</strong><br />
+Double-click on a cell in the map to select it. The selected cell will be highlighted, and its coordinates and depth will appear in the control panel.</p></li>
+<li><p><strong>Edit Depth:</strong><br />
+Enter a new value in the <code class="docutils literal notranslate"><span class="pre">Depth</span> <span class="pre">(m)</span></code> field to change the depth of the selected cell.</p></li>
+</ul>
+</section>
+<section id="basin-operations">
+<h3>Basin Operations<a class="headerlink" href="#basin-operations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Erase Disconnected Basins:</strong><br />
+Removes all basins not connected to the selected cell.</p></li>
+<li><p><strong>Erase Selected Basin:</strong><br />
+Removes the entire basin associated with the selected cell.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="undo-redo-and-reset">
+<h2>5. Undo, Redo, and Reset<a class="headerlink" href="#undo-redo-and-reset" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Undo:</strong><br />
+Reverts the last edit.</p></li>
+<li><p><strong>Redo:</strong><br />
+Re-applies an undone edit.</p></li>
+<li><p><strong>Reset:</strong><br />
+Restores the topography to its original state.</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="git-version-control">
+<h2>6. Git Version Control<a class="headerlink" href="#git-version-control" title="Link to this heading"></a></h2>
+<p>The Topo Editor supports git-based version control for collaborative workflows.</p>
+<section id="tag">
+<h3>Tag<a class="headerlink" href="#tag" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Save Tage:</strong><br />
+Applies the git tag function and saves the tagged topo to your topo folder</p></li>
+<li><p><strong>Branch Management:</strong></p>
+<ul>
 <li><p>Create a new branch: Enter a name and click <code class="docutils literal notranslate"><span class="pre">Create</span> <span class="pre">Branch</span></code>. (Will not be automatically checked out)</p></li>
 <li><p>Checkout a branch: Select from the dropdown and click <code class="docutils literal notranslate"><span class="pre">Checkout</span></code>.</p></li>
 </ul>
@@ -431,42 +393,27 @@ Adjust the minimum allowed depth for the domain.</p></li>
 </section>
 </section>
 <hr class="docutils" />
-<section id="8.-Tips-and-Best-Practices">
-<h2>8. Tips and Best Practices<a class="headerlink" href="#8.-Tips-and-Best-Practices" title="Link to this heading"></a></h2>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Autosave:</strong></div>
-<div class="line">The editor autosaves your working state (because it commits). If you close and reopen, your latest work will be restored</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Tags:</strong></div>
-<div class="line">Take tags frequently to save topos you like!</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Version Control:</strong></div>
-<div class="line">Use branches to experiment with different edits</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Navigation:</strong></div>
-<div class="line">Use the map toolbar to zoom, pan, and save images.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Cell/Basin Editing:</strong></div>
-<div class="line">Use the basin tools to clean up disconnected or unwanted basins for realistic bathymetry.</div>
-</div>
-</li>
+<section id="tips-and-best-practices">
+<h2>8. Tips and Best Practices<a class="headerlink" href="#tips-and-best-practices" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Autosave:</strong><br />
+The editor autosaves your working state (because it commits). If you close and reopen, your latest work will be restored</p></li>
+<li><p><strong>Tags:</strong><br />
+Take tags frequently to save topos you like!</p></li>
+<li><p><strong>Version Control:</strong><br />
+Use branches to experiment with different edits</p></li>
+<li><p><strong>Navigation:</strong><br />
+Use the map toolbar to zoom, pan, and save images.</p></li>
+<li><p><strong>Cell/Basin Editing:</strong><br />
+Use the basin tools to clean up disconnected or unwanted basins for realistic bathymetry.</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="9.-Example-Workflow">
-<h2>9. Example Workflow<a class="headerlink" href="#9.-Example-Workflow" title="Link to this heading"></a></h2>
+<section id="example-workflow">
+<h2>9. Example Workflow<a class="headerlink" href="#example-workflow" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p><strong>Load a Topo file and grid.</strong></p></li>
-<li><p><strong>Switch to ``depth`` mode and inspect the bathymetry.</strong></p></li>
+<li><p><strong>Switch to <code class="docutils literal notranslate"><span class="pre">depth</span></code> mode and inspect the bathymetry.</strong></p></li>
 <li><p><strong>Double-click a cell to select and edit its depth.</strong></p></li>
 <li><p><strong>Use basin tools to clean up the domain.</strong></p></li>
 <li><p><strong>Take a tag with a descriptive name</strong></p></li>
@@ -476,21 +423,19 @@ Adjust the minimum allowed depth for the domain.</p></li>
 </ol>
 </section>
 <hr class="docutils" />
-<section id="10.-Troubleshooting">
-<h2>10. Troubleshooting<a class="headerlink" href="#10.-Troubleshooting" title="Link to this heading"></a></h2>
+<section id="troubleshooting">
+<h2>10. Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>If you encounter errors loading or saving, check that your file paths and permissions are correct.</p></li>
 <li><p>If git operations fail, ensure your repository is properly initialized and you have the necessary permissions.</p></li>
 </ul>
 </section>
-<section id="SECTION-3:-Using-the-VGrid-Creator">
-<h2>SECTION 3: Using the VGrid Creator<a class="headerlink" href="#SECTION-3:-Using-the-VGrid-Creator" title="Link to this heading"></a></h2>
+<section id="section-3-using-the-vgrid-creator">
+<h2>SECTION 3: Using the VGrid Creator<a class="headerlink" href="#section-3-using-the-vgrid-creator" title="Link to this heading"></a></h2>
 <p>Now that we have created a <code class="docutils literal notranslate"><span class="pre">Topo</span></code>, we can now instantiate a <code class="docutils literal notranslate"><span class="pre">VGrid</span></code> object. Note that we use the maximum depth from the Topo Editor to set the depth of the <code class="docutils literal notranslate"><span class="pre">VGrid</span></code> – this is not strictly necessary.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.vgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">VGrid</span>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.vgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">VGrid</span>
 
 <span class="n">vgrid</span> <span class="o">=</span> <span class="n">VGrid</span><span class="o">.</span><span class="n">hyperbolic</span><span class="p">(</span>
     <span class="n">nk</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
@@ -501,25 +446,20 @@ Adjust the minimum allowed depth for the domain.</p></li>
 </pre></div>
 </div>
 </div>
-</section>
-<section id="1.-Launching-the-VGrid-Creator">
-<h2>1. Launching the VGrid Creator<a class="headerlink" href="#1.-Launching-the-VGrid-Creator" title="Link to this heading"></a></h2>
-<p>First, import and launch the VGrid Creator in a notebook cell:</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
-</pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.vgrid_creator</span><span class="w"> </span><span class="kn">import</span> <span class="n">VGridCreator</span>
+</section>
+<section id="launching-the-vgrid-creator">
+<h2>1. Launching the VGrid Creator<a class="headerlink" href="#launching-the-vgrid-creator" title="Link to this heading"></a></h2>
+<p>First, import and launch the VGrid Creator in a notebook cell:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.vgrid_creator</span><span class="w"> </span><span class="kn">import</span> <span class="n">VGridCreator</span>
 <span class="n">VGrid_Creator</span> <span class="o">=</span> <span class="n">VGridCreator</span><span class="p">(</span><span class="n">vgrid</span><span class="o">=</span><span class="n">vgrid</span><span class="p">,</span> <span class="n">topo</span><span class="o">=</span><span class="n">Topo_Editor</span><span class="o">.</span><span class="n">topo</span><span class="p">)</span> <span class="c1"># Setting topo is optional!</span>
 <span class="n">VGrid_Creator</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
-</pre></div>
-</div>
-<div class="output_area docutils container">
+<div class="cell_output docutils container">
 <script type="application/vnd.jupyter.widget-view+json">{"model_id": "c56bea93be7a4020801ab1f831983ccc", "version_major": 2, "version_minor": 0}</script></div>
 </div>
 </section>
@@ -532,45 +472,27 @@ Adjust the minimum allowed depth for the domain.</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="3.-Editing-Vertical-Grid-Parameters">
-<h2>3. Editing Vertical Grid Parameters<a class="headerlink" href="#3.-Editing-Vertical-Grid-Parameters" title="Link to this heading"></a></h2>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Type:</strong></div>
-<div class="line">Choose between <code class="docutils literal notranslate"><span class="pre">Uniform</span></code> (equal layer thickness) and <code class="docutils literal notranslate"><span class="pre">Hyperbolic</span></code> (thickness increases with depth).</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Levels:</strong></div>
-<div class="line">Set the number of vertical layers (<code class="docutils literal notranslate"><span class="pre">nk</span></code>).</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Depth (m):</strong></div>
-<div class="line">Set the total depth of the grid.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Top/Bottom Ratio:</strong></div>
-<div class="line">For <code class="docutils literal notranslate"><span class="pre">Hyperbolic</span></code> grids, adjust the ratio of the bottom layer thickness to the top layer thickness.</div>
-<div class="line"><em>Tip: Hover or adjust the slider to see a help message.</em></div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Warning:</strong></div>
-<div class="line">If the total depth is less than the maximum depth of your topography, a warning will appear.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Reset:</strong></div>
-<div class="line">Click to revert to the initial grid parameters.</div>
-</div>
-</li>
+<section id="editing-vertical-grid-parameters">
+<h2>3. Editing Vertical Grid Parameters<a class="headerlink" href="#editing-vertical-grid-parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Type:</strong><br />
+Choose between <code class="docutils literal notranslate"><span class="pre">Uniform</span></code> (equal layer thickness) and <code class="docutils literal notranslate"><span class="pre">Hyperbolic</span></code> (thickness increases with depth).</p></li>
+<li><p><strong>Levels:</strong><br />
+Set the number of vertical layers (<code class="docutils literal notranslate"><span class="pre">nk</span></code>).</p></li>
+<li><p><strong>Depth (m):</strong><br />
+Set the total depth of the grid.</p></li>
+<li><p><strong>Top/Bottom Ratio:</strong><br />
+For <code class="docutils literal notranslate"><span class="pre">Hyperbolic</span></code> grids, adjust the ratio of the bottom layer thickness to the top layer thickness.<br />
+<em>Tip: Hover or adjust the slider to see a help message.</em></p></li>
+<li><p><strong>Warning:</strong><br />
+If the total depth is less than the maximum depth of your topography, a warning will appear.</p></li>
+<li><p><strong>Reset:</strong><br />
+Click to revert to the initial grid parameters.</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="4.-Plot-Panel">
-<h2>4. Plot Panel<a class="headerlink" href="#4.-Plot-Panel" title="Link to this heading"></a></h2>
+<section id="plot-panel">
+<h2>4. Plot Panel<a class="headerlink" href="#plot-panel" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>The right panel shows a plot of the vertical grid layers.</p></li>
 <li><p>Each horizontal line represents a layer interface.</p></li>
@@ -578,8 +500,8 @@ Adjust the minimum allowed depth for the domain.</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="5.-Saving-and-Loading-VGrids">
-<h2>5. Saving and Loading VGrids<a class="headerlink" href="#5.-Saving-and-Loading-VGrids" title="Link to this heading"></a></h2>
+<section id="saving-and-loading-vgrids">
+<h2>5. Saving and Loading VGrids<a class="headerlink" href="#saving-and-loading-vgrids" title="Link to this heading"></a></h2>
 <section id="id2">
 <h3>Saving<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -596,49 +518,29 @@ Adjust the minimum allowed depth for the domain.</p></li>
 </section>
 </section>
 <hr class="docutils" />
-<section id="6.-VGrid-Library">
-<h2>6. VGrid Library<a class="headerlink" href="#6.-VGrid-Library" title="Link to this heading"></a></h2>
+<section id="vgrid-library">
+<h2>6. VGrid Library<a class="headerlink" href="#vgrid-library" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>The <strong>VGrids</strong> dropdown lists all saved vertical grids.</p></li>
 <li><p>The details panel shows information about the selected grid (name, date, depth, number of layers).</p></li>
 </ul>
 </section>
 <hr class="docutils" />
-<section id="7.-Tips-and-Best-Practices">
-<h2>7. Tips and Best Practices<a class="headerlink" href="#7.-Tips-and-Best-Practices" title="Link to this heading"></a></h2>
-<ul>
-<li><div class="line-block">
-<div class="line"><strong>Choose the right type:</strong></div>
-<div class="line">Use <code class="docutils literal notranslate"><span class="pre">Uniform</span></code> for simple cases, <code class="docutils literal notranslate"><span class="pre">Hyperbolic</span></code> for higher resolution near the surface or bottom.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Match depth to topo:</strong></div>
-<div class="line">Ensure your vertical grid depth is at least as deep as your topography’s maximum depth.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Save often:</strong></div>
-<div class="line">Save grids with descriptive names and messages for easy identification and reproducibility.</div>
-</div>
-</li>
-<li><div class="line-block">
-<div class="line"><strong>Reset if needed:</strong></div>
-<div class="line">Use the reset button to quickly revert to your starting configuration.</div>
-</div>
-</li>
+<section id="id4">
+<h2>7. Tips and Best Practices<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Choose the right type:</strong><br />
+Use <code class="docutils literal notranslate"><span class="pre">Uniform</span></code> for simple cases, <code class="docutils literal notranslate"><span class="pre">Hyperbolic</span></code> for higher resolution near the surface or bottom.</p></li>
+<li><p><strong>Match depth to topo:</strong><br />
+Ensure your vertical grid depth is at least as deep as your topography’s maximum depth.</p></li>
+<li><p><strong>Save often:</strong><br />
+Save grids with descriptive names and messages for easy identification and reproducibility.</p></li>
+<li><p><strong>Reset if needed:</strong><br />
+Use the reset button to quickly revert to your starting configuration.</p></li>
 </ul>
 </section>
-<section id="You-have-now-generated-a-regional-CESM-MOM6-domain!">
-<h2>You have now generated a regional CESM-MOM6 domain!<a class="headerlink" href="#You-have-now-generated-a-regional-CESM-MOM6-domain!" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span>
-</pre></div>
-</div>
-</div>
+<section id="you-have-now-generated-a-regional-cesm-mom6-domain">
+<h2>You have now generated a regional CESM-MOM6 domain!<a class="headerlink" href="#you-have-now-generated-a-regional-cesm-mom6-domain" title="Link to this heading"></a></h2>
 </section>
 </section>
 
@@ -647,7 +549,7 @@ Adjust the minimum allowed depth for the domain.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="6_coarsen_existing.html" class="btn btn-neutral float-left" title="Coarsen an existing MOM6 grid" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="8_cressman_interpolation.html" class="btn btn-neutral float-right" title="Cressman Interpolation Deep Dive" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../channel_widths.html" class="btn btn-neutral float-right" title="Channel Width Constraints" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
