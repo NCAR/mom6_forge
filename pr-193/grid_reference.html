@@ -1,0 +1,255 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grids &mdash; mom6_forge 0.3.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=4621528c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Output Files" href="output_files.html" />
+    <link rel="prev" title="Cressman Interpolation Deep Dive" href="notebooks/8_cressman_interpolation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            mom6_forge
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/1_spherical_grid.html">Spherical grid with an idealized bathymetry</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/2_equatorial_res.html">Spherical grid with equatorial refinement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/3_custom_bathy.html">Spherical grid with custom bathymetry and ridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/4_ingest_landmask.html">Applying an existing land fraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/5_modify_existing.html">Modify existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping_files.html">Generate Mapping Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping.html">Regridding &amp; Mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Grids</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#grid-arguments"><em>Grid Arguments</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#alternative-grid-constructors"><em>Alternative Grid Constructors</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#grid-metrics-and-attributes"><em>Grid Metrics and Attributes</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vgrid-attributes"><em>VGrid Attributes</em></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="output_files.html">Output Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">mom6_forge</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">mom6_forge</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Grids</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/grid_reference.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="grids">
+<h1>Grids<a class="headerlink" href="#grids" title="Link to this heading"></a></h1>
+<p>Lookup lists for <code class="docutils literal notranslate"><span class="pre">Grid</span></code> and <code class="docutils literal notranslate"><span class="pre">VGrid</span></code>: arguments, constructors and attributes.</p>
+<section id="grid-arguments">
+<h2><em>Grid Arguments</em><a class="headerlink" href="#grid-arguments" title="Link to this heading"></a></h2>
+<p>The full list of
+<code class="docutils literal notranslate"><span class="pre">Grid</span></code> arguments and their descriptions may be printed by running
+<code class="docutils literal notranslate"><span class="pre">Grid?</span></code> statement on a notebook cell:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Grid?
+
+...
+
+Parameters
+----------
+nx : int
+    Number of grid points in x direction
+ny : int
+    Number of grid points in y direction
+lenx : float
+    grid length in x direction, e.g., 360.0 (degrees)
+leny : float
+    grid length in y direction, e.g., 160.0 (degrees)
+srefine : int, optional
+    refinement factor for the supergrid. 2 by default
+xstart : float, optional
+    starting x coordinate. 0.0 by default.
+ystart : float, optional
+    starting y coordinate. -0.5*leny by default.
+cyclic_x : bool, optional
+    flag to make the grid cyclic in x direction. False by default.
+tripolar_n : bool, optional
+    flag to make the grid tripolar. False by default.
+displace_pole : bool, optional
+    flag to make the grid displaced polar. False by default.
+</pre></div>
+</div>
+<p>Note that tripolar and displaced pole grids cannot yet be created from scratch,
+but existing tripolar and displaced pole grids can be modified via mom6_forge.</p>
+</section>
+<section id="alternative-grid-constructors">
+<h2><em>Alternative Grid Constructors</em><a class="headerlink" href="#alternative-grid-constructors" title="Link to this heading"></a></h2>
+<p>Beyond the uniform-degree grid shown above, <code class="docutils literal notranslate"><span class="pre">Grid</span></code> provides several alternative
+constructors for domains that aren’t naturally expressed as <code class="docutils literal notranslate"><span class="pre">nx</span></code>/<code class="docutils literal notranslate"><span class="pre">ny</span></code>/<code class="docutils literal notranslate"><span class="pre">lenx</span></code>/<code class="docutils literal notranslate"><span class="pre">leny</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Grid.from_center(center_lat,</span> <span class="pre">center_lon,</span> <span class="pre">width_m,</span> <span class="pre">height_m,</span> <span class="pre">resolution_m,</span> <span class="pre">angle_deg=0.0)</span></code>
+— builds a rectangular grid centred at a geographic point using an azimuthal
+equidistant projection, optionally rotated <code class="docutils literal notranslate"><span class="pre">angle_deg</span></code> degrees clockwise from
+north. Useful for aligning a regional domain with a coastline or estuary.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Grid.from_projection(crs,</span> <span class="pre">x_min,</span> <span class="pre">x_max,</span> <span class="pre">y_min,</span> <span class="pre">y_max,</span> <span class="pre">resolution_m)</span></code>
+— builds a uniform grid in a given <code class="docutils literal notranslate"><span class="pre">pyproj</span></code> CRS (e.g. a polar stereographic or
+Lambert conformal projection) and reprojects it to geographic coordinates,
+remaining accurate at high latitudes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Grid.from_supergrid_file(file_path)</span></code> — loads a grid from an existing MOM6 supergrid file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Grid.from_esmf_mesh_file(file_path)</span></code> — loads a grid from an existing ESMF mesh file.</p></li>
+</ul>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span> <span class="o">=</span> <span class="n">Grid</span><span class="o">.</span><span class="n">from_center</span><span class="p">(</span>
+    <span class="n">center_lat</span><span class="o">=</span><span class="mf">44.9</span><span class="p">,</span>
+    <span class="n">center_lon</span><span class="o">=-</span><span class="mf">63.5</span><span class="p">,</span>
+    <span class="n">width_m</span><span class="o">=</span><span class="mi">400_000</span><span class="p">,</span>
+    <span class="n">height_m</span><span class="o">=</span><span class="mi">250_000</span><span class="p">,</span>
+    <span class="n">resolution_m</span><span class="o">=</span><span class="mi">5_000</span><span class="p">,</span>
+    <span class="n">angle_deg</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>These constructors are also available interactively through the <code class="docutils literal notranslate"><span class="pre">GridCreator</span></code>
+widget — see <a class="reference internal" href="widgets.html"><span class="doc">UI  Widgets</span></a>.</p>
+</section>
+<section id="grid-metrics-and-attributes">
+<h2><em>Grid Metrics and Attributes</em><a class="headerlink" href="#grid-metrics-and-attributes" title="Link to this heading"></a></h2>
+<p>When a <code class="docutils literal notranslate"><span class="pre">Grid</span></code> instance gets created, several grid metrics and attributes
+on all staggerings are automatically computed and populated. These metrics and attributes
+are accessible via the accessor operator (<code class="docutils literal notranslate"><span class="pre">.</span></code>). For example, to access “the array
+of t-grid longitutes” of <code class="docutils literal notranslate"><span class="pre">grid</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span><span class="o">.</span><span class="n">tlon</span>
+</pre></div>
+</div>
+<p>The full list of grid metrics and attributes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tlon</span></code>: array of t-grid longitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tlat</span></code>: array of t-grid latitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ulon</span></code>: array of u-grid longitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ulat</span></code>: array of u-grid latitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vlon</span></code>: array of v-grid longitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vlat</span></code>: array of v-grid latitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qlon</span></code>: array of corner longitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qlat</span></code>: array of corner latitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dxt</span></code>: x-distance between U points, centered at t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dyt</span></code>: y-distance between V points, centered at t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dxCv</span></code>: x-distance between q points, centered at v</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dyCu</span></code>: y-distance between q points, centered at u</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dxCu</span></code>: x-distance between y points, centered at u</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dyCv</span></code>: y-distance between t points, centered at v</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: angle T-grid makes with latitude line</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tarea</span></code>: T-cell area</p></li>
+</ul>
+</section>
+<section id="vgrid-attributes">
+<h2><em>VGrid Attributes</em><a class="headerlink" href="#vgrid-attributes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">vgrid.dz</span></code>: array of layer thicknesses (meters)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vgrid.nk</span></code>: number of vertical levels</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vgrid.depth</span></code>: total water column depth (meters)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vgrid.zl</span></code>: array of layer-center depths (meters)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vgrid.zi</span></code>: array of layer-interface depths (meters), size <code class="docutils literal notranslate"><span class="pre">nk</span> <span class="pre">+</span> <span class="pre">1</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="notebooks/8_cressman_interpolation.html" class="btn btn-neutral float-left" title="Cressman Interpolation Deep Dive" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="output_files.html" class="btn btn-neutral float-right" title="Output Files" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, NCAR.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
