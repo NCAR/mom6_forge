@@ -115,6 +115,8 @@ class SourceBathy:
     def _slice_to_domain(self, topo, buf=0.5):
         """Clip ``self._ds`` to the topo grid extent plus ``buf`` degrees.
 
+        Latitude may run in either direction in the file. The clipped
+        source runs south to north for slicing and pole-row insertion.
         Handles the global-longitude seam and regional domains automatically.
         A grid that goes around a pole keeps every source longitude and every
         row up to that pole, plus a row at the pole itself (see
@@ -154,22 +156,37 @@ class SourceBathy:
             f"Slicing source bathymetry to domain: {lon_extent} x {lat_extent} with buffer {buf}"
         )
 
+        def require_two_points(axis, extent):
+            if self._ds.sizes[axis] < 2:
+                raise ValueError(
+                    f"{self.path}: need at least two {axis} values in "
+                    f"{extent} with buffer {buf}, found {self._ds.sizes[axis]}"
+                )
+
+        # Reverse the rows with their coordinates, keeping the depth data lazy.
+        if self._ds.get_index(self.lat_name).is_monotonic_decreasing:
+            self._ds = self._ds.isel({self.lat_name: slice(None, None, -1)})
         self._ds = self._ds.sel(
             {self.lat_name: slice(lat_extent[0] - buf, lat_extent[1] + buf)}
         )
+        require_two_points(self.lat_name, lat_extent)
 
         # A source on -180..180 inclusive stores the seam column twice. ESMF
         # cannot build a periodic grid from that, so keep one copy.
+        require_two_points(self.lon_name, lon_extent)
         lon = self._ds[self.lon_name].values
         dlon = abs(lon[1] - lon[0])  # abs: some sources store lon decreasing
         if abs(abs(lon[-1] - lon[0]) - 360.0) < dlon / 2:
             self._ds = self._ds.isel({self.lon_name: slice(0, -1)})
+            require_two_points(self.lon_name, lon_extent)
 
         self._ds = longitude_slicer(
             self._ds,
             np.array(lon_extent) + np.array([-buf, buf]),
             self.lon_name,
         )
+
+        require_two_points(self.lon_name, lon_extent)
 
         # Periodic when the slice covers the whole circle exactly once.
         lon = self._ds[self.lon_name].values

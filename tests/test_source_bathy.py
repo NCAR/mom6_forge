@@ -200,3 +200,27 @@ def test_grid_reaching_toward_a_pole_still_slices_the_source(tmp_path):
         "elevation",
     )
     assert src.lon.max() - src.lon.min() < 32.0
+
+
+def test_north_to_south_source_regrids(tiny_topo, tiny_bathy_file, tmp_path):
+    """The depth gradient must follow the latitudes when the rows are reversed."""
+    path = tmp_path / "north_to_south.nc"
+    with xr.open_dataset(tiny_bathy_file) as ds:
+        ds["elevation"] = ds.elevation - 10 * ds.lat
+        ds.isel(lat=slice(None, None, -1)).to_netcdf(path)
+
+    tiny_topo.set_from_dataset(
+        path, "lon", "lat", "elevation", mask_method="dataset", depth_method="xesmf"
+    )
+    expected = 1000 + 10 * tiny_topo._grid.tlat.values
+    np.testing.assert_allclose(tiny_topo.depth.values, expected, atol=TOLERANCE_M)
+
+
+@pytest.mark.parametrize("axis", ["lat", "lon"])
+def test_too_few_source_coordinates(tiny_topo, tiny_bathy_file, tmp_path, axis):
+    path = tmp_path / "short.nc"
+    with xr.open_dataset(tiny_bathy_file) as ds:
+        ds.isel({axis: slice(8, 9)}).to_netcdf(path)
+
+    with pytest.raises(ValueError, match=rf"short.nc.*{axis}"):
+        tiny_topo.set_src(path, "lon", "lat", "elevation")
