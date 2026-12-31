@@ -3,11 +3,11 @@
 % You can adapt this file completely to your liking, but it should at least
 % contain the root `toctree` directive.
 
-# Welcome to `mom6_forge` documentation!
+# mom6_forge
 
-`mom6_forge` is a Python tool to generate MOM6 horizontal grid and bathymetry files
-to be used within the **"CESM Simpler Models"** framework. Follow the links below
-to learn more about available tools.
+```{include} ../../README.md
+:start-line: 1
+```
 
 ```{toctree}
 :maxdepth: 2

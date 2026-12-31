@@ -37,3 +37,25 @@ python -c "import mom6_forge"
 
 If no error message is displayed, then the installation is successful. Note that
 you will need to activate the `mom6_forge` environment before every use.
+
+## Conda Forge
+
+```bash
+conda install -c conda-forge mom6_forge
+```
+
+## PyPI (pip)
+
+`mom6_forge` depends on [ESMPy](https://earthsystemmodeling.org/esmpy/), which must be installed before `mom6_forge` because it is not available on PyPI. Install it via conda first, then install `mom6_forge` with pip:
+
+```bash
+conda install esmpy
+pip install mom6_forge
+```
+
+On Derecho, create the environment with `conda env create -f environment.yml` (see Instructions above). If you install with pip instead, use `pip install mom6_forge[ncar]` to get the matplotlib and ipympl versions that NCAR's JupyterHub needs.
+
+## Requirements
+
+- Python >=3.11.10, <3.15
+- See [`environment.yml`](https://github.com/NCAR/mom6_forge/blob/main/environment.yml) for the full dependency list
