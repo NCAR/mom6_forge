@@ -35,6 +35,7 @@ widgets
 :maxdepth: 2
 :caption: Explanation
 
+grid_concepts
 bathymetry_workflow
 notebooks/8_cressman_interpolation
 ```
