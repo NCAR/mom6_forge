@@ -43,6 +43,7 @@ notebooks/8_cressman_interpolation
 :maxdepth: 2
 :caption: Reference
 
+output_files
 mapping
 glossary
 api/modules
