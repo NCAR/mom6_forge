@@ -15,13 +15,13 @@ to learn more about available tools.
 
 installation
 quickstart
+notebooks/1_spherical_grid
 ```
 
 ```{toctree}
 :maxdepth: 1
 :caption: How-to Guides
 
-notebooks/1_spherical_grid
 notebooks/2_equatorial_res
 notebooks/3_custom_bathy
 notebooks/4_ingest_landmask
