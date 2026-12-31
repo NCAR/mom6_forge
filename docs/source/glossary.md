@@ -30,7 +30,7 @@ SCRIP grid
     An older NetCDF grid description format used by the SCRIP regridding
     library. Superseded by ESMF mesh files for most purposes in modern CESM,
     but still required to generate ocean-runoff mapping files (see
-    {doc}`mapping`). Written by `Topo.write_scrip_grid_file`.
+    {doc}`mapping_files`). Written by `Topo.write_scrip_grid_file`.
 
 CICE grid
     The grid file format expected by the CICE sea ice model, describing the

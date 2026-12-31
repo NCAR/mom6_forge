@@ -11,27 +11,52 @@ to learn more about available tools.
 
 ```{toctree}
 :maxdepth: 2
-:caption: Contents:
+:caption: Get Started
 
 installation
 quickstart
-bathymetry_workflow
-mapping
-notebooks
-glossary
+notebooks/1_spherical_grid
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: How-to Guides
+
+notebooks/2_equatorial_res
+notebooks/3_custom_bathy
+notebooks/4_ingest_landmask
+notebooks/5_modify_existing
+notebooks/6_coarsen_existing
+notebooks/7_demo_editors
+channel_widths
+mapping_files
 widgets
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: Python API:
+:caption: Explanation
 
+grid_concepts
+bathymetry_workflow
+mapping
+topo_version_control
+notebooks/8_cressman_interpolation
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Reference
+
+grid_reference
+output_files
+glossary
 api/modules
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: Contributing:
+:caption: Developer Guide
 
 contributing
 ```

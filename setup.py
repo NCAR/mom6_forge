@@ -40,7 +40,7 @@ setuptools.setup(
         "docs": [
             "sphinx>=8.1",
             "sphinx_rtd_theme>=3.0",
-            "nbsphinx>=0.9.8",
+            "myst-nb>=1.3",
             "myst-parser>=4.0",
         ],
         "dev": ["black>=24.1", "pytest>=8.0", "pytest-cov>=7.0"],
