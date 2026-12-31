@@ -18,7 +18,7 @@ from typing import Optional
 
 _DEFAULT_RADIUS = 6.371e6  # mean radius of the Earth (IUGG), in metres
 from pyproj import CRS, Transformer
-from mom6_forge.utils import normalize_deg, is_mesh_cyclic_x, get_mesh_dimensions
+from mom6_forge.utils import is_mesh_cyclic_x, get_mesh_dimensions
 
 
 def _max_adjacent_diff(x):
@@ -36,10 +36,20 @@ class SupergridBase:
 
     @property
     def is_cyclic_x(self):
-        return np.allclose(
-            normalize_deg(self.x[:, 0]),
-            normalize_deg(self.x[:, -1]),
-            rtol=1e-5,
+        return self._edges_coincide(self.x, self.y)
+
+    @staticmethod
+    def _edges_coincide(x, y) -> bool:
+        """Check whether both ends of each row meet on the globe.
+
+        On a rotated grid a row can run north to south along a meridian.
+        Compare latitudes too, and wrap the longitude difference so the
+        tolerance in degrees is the same on either side of zero.
+        """
+        dlon = np.asarray(x[:, -1], dtype=float) - np.asarray(x[:, 0], dtype=float)
+        dlon = (dlon + 180) % 360 - 180
+        return np.allclose(dlon, 0, atol=1e-6, rtol=0) and np.allclose(
+            y[:, -1], y[:, 0], atol=1e-6, rtol=0
         )
 
     @property

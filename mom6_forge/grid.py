@@ -391,19 +391,14 @@ class Grid:
 
     @staticmethod
     def is_cyclic_x(supergrid) -> bool:
-        """
-        Check if a given supergrid x coordinate array is cyclic along the x-axis.
+        """Check whether the first and last columns of a supergrid coincide.
 
         Parameters
         ----------
-        supergrid : xr.DataArray or np.array or SupergridBase
-            Supergrid to check for cyclic x.
+        supergrid : xr.Dataset or SupergridBase
+            Supergrid with two-dimensional longitude (x) and latitude (y) arrays.
         """
-        return np.allclose(
-            normalize_deg(supergrid.x[:, 0]),
-            normalize_deg(supergrid.x[:, -1]),
-            rtol=1e-5,
-        )
+        return SupergridBase._edges_coincide(supergrid.x, supergrid.y)
 
     @staticmethod
     def is_tripolar(supergrid) -> bool:
@@ -413,7 +408,7 @@ class Grid:
         ----------
         supergrid : xr.Dataset or xr.DataArray or np.array or SupergridBase
             Supergrid to check if tripolar. Anything carrying a 2D ``x``
-            coordinate array will do, matching is_cyclic_x above.
+            coordinate array will do.
         """
 
         return SupergridBase.x_is_tripolar(supergrid.x)
