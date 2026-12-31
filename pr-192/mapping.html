@@ -21,8 +21,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Glossary" href="glossary.html" />
-    <link rel="prev" title="Output Files" href="output_files.html" /> 
+    <link rel="next" title="Topo Version Control" href="topo_version_control.html" />
+    <link rel="prev" title="Bathymetry Workflow" href="bathymetry_workflow.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -59,28 +59,27 @@
 <li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping_files.html">Generate Mapping Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
-<ul>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
-<li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
-<ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="grid_reference.html">Grids</a></li>
-<li class="toctree-l1"><a class="reference internal" href="output_files.html">Output Files</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Regridding &amp; Mapping</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#esmf-meshes">ESMF Meshes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#runoff-mapping">Runoff Mapping</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#generating-a-mapping-file">Generating a Mapping File</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#regridding-a-dataset">Regridding a Dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#cressman-interpolation">Cressman Interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#subsampling-statistics">Subsampling Statistics</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_reference.html">Grids</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output_files.html">Output Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api/modules.html">mom6_forge</a></li>
 </ul>
@@ -126,60 +125,7 @@ outside that workflow — most notably river-runoff-to-ocean mapping.</p>
 format expected by the NUOPC coupler and by <code class="docutils literal notranslate"><span class="pre">xESMF</span></code>/<code class="docutils literal notranslate"><span class="pre">ESMPy</span></code>.
 <code class="docutils literal notranslate"><span class="pre">grid_from_esmf_mesh</span></code> converts one back into a 2D lon/lat/mask grid dataset
 for use with <code class="docutils literal notranslate"><span class="pre">xESMF</span></code>.</p>
-</section>
-<section id="runoff-mapping">
-<h2>Runoff Mapping<a class="headerlink" href="#runoff-mapping" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">gen_rof_maps</span></code> builds the mapping file(s) MOM6 needs to route river runoff
-from a runoff (ROF) mesh onto the ocean grid:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.mapping</span><span class="w"> </span><span class="kn">import</span> <span class="n">gen_rof_maps</span>
-
-<span class="n">gen_rof_maps</span><span class="p">(</span>
-    <span class="n">rof_mesh_path</span><span class="o">=</span><span class="s2">"rof_ESMF_mesh.nc"</span><span class="p">,</span>
-    <span class="n">ocn_mesh_path</span><span class="o">=</span><span class="s2">"ocean_ESMF_mesh.nc"</span><span class="p">,</span>
-    <span class="n">output_dir</span><span class="o">=</span><span class="s2">"maps/"</span><span class="p">,</span>
-    <span class="n">mapping_file_prefix</span><span class="o">=</span><span class="s2">"rx1_to_my_ocean"</span><span class="p">,</span>
-    <span class="n">rmax</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span>  <span class="c1"># smoothing radius, km</span>
-    <span class="n">fold</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span>  <span class="c1"># smoothing decay length, km</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-<p>It always produces a nearest-neighbor map (<code class="docutils literal notranslate"><span class="pre">rx1_to_my_ocean_nn.nc</span></code>), which
-routes each runoff cell straight into its nearest ocean cell — the problem
-with this alone is that it dumps an entire river’s freshwater into a single
-coastal cell, which is rarely physical.</p>
-<p>Passing <code class="docutils literal notranslate"><span class="pre">rmax</span></code>/<code class="docutils literal notranslate"><span class="pre">fold</span></code> additionally produces a <strong>smoothed</strong> nearest-neighbor
-map (<code class="docutils literal notranslate"><span class="pre">rx1_to_my_ocean_r300_f600_nnsm.nc</span></code>) that spreads each injection across nearby
-ocean cells instead of a single point:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">rmax</span></code> (km) is the cutoff radius — only ocean cells within this distance of
-the injection point receive any of it.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">fold</span></code> (km) is the decay length of the smoothing kernel,
-<code class="docutils literal notranslate"><span class="pre">weight</span> <span class="pre">=</span> <span class="pre">exp(-distance</span> <span class="pre">/</span> <span class="pre">fold)</span></code> — a smaller <code class="docutils literal notranslate"><span class="pre">fold</span></code> concentrates the
-injection near the coast, a larger one spreads it further before decaying.</p></li>
-</ul>
-<p>Leave both <code class="docutils literal notranslate"><span class="pre">None</span></code> to skip smoothing and get only the nearest-neighbor map.
-Rather than guessing values, <code class="docutils literal notranslate"><span class="pre">get_suggested_smoothing_params(ocn_mesh_path)</span></code>
-derives a reasonable <code class="docutils literal notranslate"><span class="pre">rmax</span></code>/<code class="docutils literal notranslate"><span class="pre">fold</span></code> pair from the ocean mesh’s own average
-resolution (<code class="docutils literal notranslate"><span class="pre">rmax</span> <span class="pre">≈</span> <span class="pre">5x</span></code> the average cell size, <code class="docutils literal notranslate"><span class="pre">fold</span> <span class="pre">=</span> <span class="pre">2x</span> <span class="pre">rmax</span></code>), and
-<code class="docutils literal notranslate"><span class="pre">gen_rof_maps</span></code> itself warns if a much larger <code class="docutils literal notranslate"><span class="pre">rmax</span></code> is passed than that,
-since it can blow up compute time and memory.</p>
-</section>
-<section id="generating-a-mapping-file">
-<h2>Generating a Mapping File<a class="headerlink" href="#generating-a-mapping-file" title="Link to this heading"></a></h2>
-<p>For any other component-to-component mapping, <code class="docutils literal notranslate"><span class="pre">generate_ESMF_map_via_xesmf</span></code>
-builds a reusable weights file:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mom6_forge.mapping</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_ESMF_map_via_xesmf</span>
-
-<span class="n">generate_ESMF_map_via_xesmf</span><span class="p">(</span>
-    <span class="n">src_mesh_path</span><span class="o">=</span><span class="s2">"src_ESMF_mesh.nc"</span><span class="p">,</span>
-    <span class="n">dst_mesh_path</span><span class="o">=</span><span class="s2">"ocean_ESMF_mesh.nc"</span><span class="p">,</span>
-    <span class="n">mapping_file</span><span class="o">=</span><span class="s2">"src_to_ocean_bilinear.nc"</span><span class="p">,</span>
-    <span class="n">method</span><span class="o">=</span><span class="s2">"bilinear"</span><span class="p">,</span>  <span class="c1"># or 'conservative', 'nearest_s2d', 'nearest_d2s'</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">generate_ESMF_map_via_esmpy</span></code> does the same via <code class="docutils literal notranslate"><span class="pre">ESMPy</span></code> directly, which can
-be preferable in MPI/HPC contexts.</p>
+<p>To generate runoff and other coupler mapping files, see <a class="reference internal" href="mapping_files.html"><span class="doc">Generate Mapping Files</span></a>.</p>
 </section>
 <section id="regridding-a-dataset">
 <h2>Regridding a Dataset<a class="headerlink" href="#regridding-a-dataset" title="Link to this heading"></a></h2>
@@ -219,8 +165,8 @@ single interpolated value — the “stats-based” path in
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="output_files.html" class="btn btn-neutral float-left" title="Output Files" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="glossary.html" class="btn btn-neutral float-right" title="Glossary" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="bathymetry_workflow.html" class="btn btn-neutral float-left" title="Bathymetry Workflow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="topo_version_control.html" class="btn btn-neutral float-right" title="Topo Version Control" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

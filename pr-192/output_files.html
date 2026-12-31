@@ -20,7 +20,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Regridding &amp; Mapping" href="mapping.html" />
+    <link rel="next" title="Glossary" href="glossary.html" />
     <link rel="prev" title="Grids" href="grid_reference.html" /> 
 </head>
 
@@ -58,12 +58,14 @@
 <li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping_files.html">Generate Mapping Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mapping.html">Regridding &amp; Mapping</a></li>
 <li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
 </ul>
@@ -79,7 +81,6 @@
 <li class="toctree-l2"><a class="reference internal" href="#scrip-grid-file"><em>SCRIP Grid File</em></a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="mapping.html">Regridding &amp; Mapping</a></li>
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api/modules.html">mom6_forge</a></li>
 </ul>
@@ -188,7 +189,7 @@ reentrant in x, and tripolar grids are not supported.</p>
 <h2><em>SCRIP Grid File</em><a class="headerlink" href="#scrip-grid-file" title="Link to this heading"></a></h2>
 <p>Modern CESM configurations use ESMF mesh files rather than SCRIP files for
 most purposes, but a SCRIP file is still needed to generate custom
-ocean-runoff mapping files (see <a class="reference internal" href="mapping.html"><span class="doc">Regridding &amp; Mapping</span></a>). The <code class="docutils literal notranslate"><span class="pre">write_scrip_grid_file</span></code> method
+ocean-runoff mapping files (see <a class="reference internal" href="mapping_files.html"><span class="doc">Generate Mapping Files</span></a>). The <code class="docutils literal notranslate"><span class="pre">write_scrip_grid_file</span></code> method
 writes it out:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span><span class="o">.</span><span class="n">write_scrip_grid_file</span><span class="p">(</span><span class="s2">"my_ocean_scrip.nc"</span><span class="p">)</span>
 </pre></div>
@@ -201,7 +202,7 @@ writes it out:</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="grid_reference.html" class="btn btn-neutral float-left" title="Grids" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="mapping.html" class="btn btn-neutral float-right" title="Regridding &amp; Mapping" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="glossary.html" class="btn btn-neutral float-right" title="Glossary" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

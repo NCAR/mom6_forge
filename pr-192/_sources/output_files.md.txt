@@ -84,7 +84,7 @@ reentrant in x, and tripolar grids are not supported.
 
 Modern CESM configurations use ESMF mesh files rather than SCRIP files for
 most purposes, but a SCRIP file is still needed to generate custom
-ocean-runoff mapping files (see {doc}`mapping`). The `write_scrip_grid_file` method
+ocean-runoff mapping files (see {doc}`mapping_files`). The `write_scrip_grid_file` method
 writes it out:
 
 ```python

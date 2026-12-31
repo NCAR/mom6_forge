@@ -29,6 +29,7 @@ notebooks/5_modify_existing
 notebooks/6_coarsen_existing
 notebooks/7_demo_editors
 channel_widths
+mapping_files
 widgets
 ```
 
@@ -38,6 +39,7 @@ widgets
 
 grid_concepts
 bathymetry_workflow
+mapping
 topo_version_control
 notebooks/8_cressman_interpolation
 ```
@@ -48,7 +50,6 @@ notebooks/8_cressman_interpolation
 
 grid_reference
 output_files
-mapping
 glossary
 api/modules
 ```
