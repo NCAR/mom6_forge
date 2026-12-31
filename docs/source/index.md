@@ -11,27 +11,46 @@ to learn more about available tools.
 
 ```{toctree}
 :maxdepth: 2
-:caption: Contents:
+:caption: Get Started
 
 installation
 quickstart
-bathymetry_workflow
-mapping
-notebooks
-glossary
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: How-to Guides
+
+notebooks/1_spherical_grid
+notebooks/2_equatorial_res
+notebooks/3_custom_bathy
+notebooks/4_ingest_landmask
+notebooks/5_modify_existing
+notebooks/6_coarsen_existing
+notebooks/7_demo_editors
 widgets
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: Python API:
+:caption: Explanation
 
+bathymetry_workflow
+notebooks/8_cressman_interpolation
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Reference
+
+mapping
+glossary
 api/modules
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: Contributing:
+:caption: Developer Guide
 
 contributing
 ```
