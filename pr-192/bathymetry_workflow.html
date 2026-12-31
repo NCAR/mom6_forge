@@ -21,7 +21,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Cressman Interpolation Deep Dive" href="notebooks/8_cressman_interpolation.html" />
-    <link rel="prev" title="UI Widgets" href="widgets.html" /> 
+    <link rel="prev" title="Grid Concepts" href="grid_concepts.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -57,10 +57,12 @@
 <li class="toctree-l1"><a class="reference internal" href="notebooks/5_modify_existing.html">Modify existing MOM6 grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
 <li class="toctree-l1"><a class="reference internal" href="widgets.html">UI  Widgets</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bathymetry Workflow</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#resolution-diagnosis">Resolution Diagnosis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#masking-methods">Masking Methods</a></li>
@@ -317,7 +319,7 @@ combination was used.</p>
 </section>
 <section id="channel-width-constraints">
 <h2>Channel Width Constraints<a class="headerlink" href="#channel-width-constraints" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">ChannelWidth</span></code>/<code class="docutils literal notranslate"><span class="pre">ChannelWidthList</span></code> (see <a class="reference internal" href="quickstart.html"><span class="doc">Quickstart Guide</span></a>) exist alongside
+<p><code class="docutils literal notranslate"><span class="pre">ChannelWidth</span></code>/<code class="docutils literal notranslate"><span class="pre">ChannelWidthList</span></code> (see <a class="reference internal" href="channel_widths.html"><span class="doc">Channel Width Constraints</span></a>) exist alongside
 the depth/mask methods above for a different reason: some straits and
 channels are narrower than a single grid cell but still need to permit flow.
 Rather than distorting the discretized bathymetry to force this, channel
@@ -330,7 +332,7 @@ runtime, independent of the depth and mask fields.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="widgets.html" class="btn btn-neutral float-left" title="UI Widgets" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="grid_concepts.html" class="btn btn-neutral float-left" title="Grid Concepts" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="notebooks/8_cressman_interpolation.html" class="btn btn-neutral float-right" title="Cressman Interpolation Deep Dive" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

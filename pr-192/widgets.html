@@ -20,8 +20,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Bathymetry Workflow" href="bathymetry_workflow.html" />
-    <link rel="prev" title="Object Configurators in mom6_forge" href="notebooks/7_demo_editors.html" /> 
+    <link rel="next" title="Grid Concepts" href="grid_concepts.html" />
+    <link rel="prev" title="Channel Width Constraints" href="channel_widths.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -57,6 +57,7 @@
 <li class="toctree-l1"><a class="reference internal" href="notebooks/5_modify_existing.html">Modify existing MOM6 grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/6_coarsen_existing.html">Coarsen an existing MOM6 grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/7_demo_editors.html">Object Configurators in mom6_forge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel_widths.html">Channel Width Constraints</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">UI  Widgets</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#creators">Creators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#gridcreator">GridCreator</a></li>
@@ -73,6 +74,7 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
 </ul>
@@ -336,7 +338,7 @@ This means that <strong>any topo using the same grid</strong> will share the sam
 <p>All of the git versioning (undo, redo, reset, checkout, tag, create branch) is handled by the TopoCommandManager, which can be accessed as the class variable “tcm”. The code for this manager resides in the command_manager class.
 We would use straight git functions, but the topo file itself is handled independently of the commits. (In the future, expect this to use icechunk)</p>
 <p>See also the demonstration notebook:</p>
-<p><a class="reference external" href="https://github.com/NCAR/mom6_forge/blob/master/notebooks/7_demo_editors.ipynb">7_demo_editors.ipynb</a></p>
+<p><a class="reference internal" href="notebooks/7_demo_editors.html"><span class="doc">Object Configurators in mom6_forge</span></a></p>
 </section>
 </section>
 
@@ -344,8 +346,8 @@ We would use straight git functions, but the topo file itself is handled indepen
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="notebooks/7_demo_editors.html" class="btn btn-neutral float-left" title="Object Configurators in mom6_forge" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="bathymetry_workflow.html" class="btn btn-neutral float-right" title="Bathymetry Workflow" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="channel_widths.html" class="btn btn-neutral float-left" title="Channel Width Constraints" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="grid_concepts.html" class="btn btn-neutral float-right" title="Grid Concepts" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

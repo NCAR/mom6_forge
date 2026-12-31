@@ -98,7 +98,7 @@ land-contaminated; cells with no coverage within `L` fall back to
 This is exposed on `Topo` via `direct_cressman_interp()`, one of the two
 depth methods `Topo.set_from_dataset` can pick automatically (see
 {doc}`bathymetry_workflow`). For a full walkthrough, see
-`8_cressman_interpolation.ipynb`.
+{doc}`notebooks/8_cressman_interpolation`.
 
 ## Subsampling Statistics
 

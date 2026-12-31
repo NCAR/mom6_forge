@@ -236,4 +236,4 @@ We would use straight git functions, but the topo file itself is handled indepen
 
 See also the demonstration notebook:
 
-[7_demo_editors.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/7_demo_editors.ipynb)
+{doc}`notebooks/7_demo_editors`

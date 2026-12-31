@@ -48,46 +48,8 @@ grid = Grid(lenx=20.0, leny=10.0, resolution=0.25, xstart=270.0, ystart=10.0)
 For every `Grid` argument, the other ways to build a grid, and the metrics a grid
 carries, see {doc}`grid_reference`.
 
-### *Avoiding singularity points*
-
-To avoid singularity points within the ocean grid:
-  * The grid poles (which may be different than the true poles) must be left out of the grid,
-    by making sure that the extent of the grid in the y-direction do not cover the poles, 
-    e.g., by setting `ystart` to -80.0 degrees
-    and `leny` to 160.0 degrees.
-  * Alternatively, one or two singularities (typically, in the northern hemisphere) may be 
-    displaced into land masses if `displace_pole` or `tripolar_n` options are to be used.
-    The other singularity (typically, in the southern hemisphere) would still need to be
-    left out the geographic extent of the grid.
-
-If a singularity (a pole) is present within the ocean grid, a land component (active or data) must be added
-to the pose of hiding the singularity points of spherical ocean grids within the CESM framework.
-
-### *Supergrid*
-
-In addition to above grid metrics and attributes, the `Grid` class incorporates an
-underlying {term}`supergrid` instance associated the grid instance, which is again
-accessible via the (`.`) operator:
-
-```python
-grid.supergrid
-```
-
-Any user changes to coordinates, e.g., increasing the equatorial resolution,
-must be applied to the supergrid using the `update_supergrid` method. This is
-because the supergrid is the underlying refined grid that is used to determine the
-the four staggered grids (T,U,V,Q) that forms the actual computational grid.
-Users can modify the supergrid by providing a new x and y coordinate arrays, e.g.,
-as follows:
-
-```python
-grid.update_supergrid(xdat, ydat)
-```
-
-where `xdat` and `ydat` are user-defined 2-dimensional numpy arrays containing
-the new x and y coordinates of the supergrid. Running the `update_supergrid`
-method of a `Grid` instance automatically updates all other grid metrics listed
-above.
+For why grid poles must stay out of the ocean, and how the supergrid underlies the
+grid, see {doc}`grid_concepts`.
 
 ## Step 3: Create the Vertical Grid
 
@@ -191,7 +153,7 @@ topo.set_spoon(500.0, 50.0, expdecay=1e7)
 The first and the second arguments of `set_bowl` and `set_spoon` methods are maximum depth
 and minimum depth, respectively.
 
-Check out the following notebook to see examples of above predefined bathymetry options: [1_spherical_grid.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/1_spherical_grid.ipynb)
+Check out the following notebook to see examples of above predefined bathymetry options: {doc}`notebooks/1_spherical_grid`
 
 ### *Custom Bathymetry*
 
@@ -220,7 +182,7 @@ to add ridges to the bathymetry. Example usage:
 topo.apply_ridge(height=200, width=8, lon=240, ilat=(10,80) )
 ```
 
-Example notebook: [3_custom_bathy.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/3_custom_bathy.ipynb)
+Example notebook: {doc}`notebooks/3_custom_bathy`
 
 ### *Bathymetry from a Real Dataset*
 
@@ -241,63 +203,16 @@ topo.set_from_dataset(
 )
 ```
 
-By default, `set_from_dataset` diagnoses whether the source dataset is much
-finer-resolution than the model grid and picks accordingly:
-
-* If the grid is coarse relative to the source (each cell spans many source
-  pixels — the model resolution is 12x or more coarser than the dataset's),
-  it derives an ocean-fraction mask from sub-sampling statistics and fills
-  depth via Cressman distance-weighted interpolation (mirroring the `tx2_3`
-  high-resolution topography workflow).
-* Otherwise (the grid and source are closer in resolution, or the grid is
-  finer than the source), it uses a Natural Earth land mask and a direct
-  xESMF regrid of depth.
-
 See the {doc}`bathymetry_workflow` guide for the full decision flow (including
 how to override each choice independently) and the {doc}`mapping` guide and
-`8_cressman_interpolation.ipynb` notebook for the Cressman math.
+{doc}`notebooks/8_cressman_interpolation` notebook for the Cressman math.
 
-Both the masking method (`mask_method`: `'naturalearth'`, `'ocean_frac'`,
-`'dataset'`, or `'manual'`) and the depth method (`depth_method`: `'stats'`,
-`'cressman'`, or `'xesmf'`) can be overridden explicitly instead of relying on
-the automatic diagnosis. This is still an opinionated, multi-step workflow —
+`set_from_dataset` is an opinionated, multi-step workflow:
 inspect the resulting mask and depth afterward, and adjust manually (e.g., via
 `TopoEditor`) as needed. For the reasoning behind this workflow and how it
 relates to NCAR's global bathymetry pipeline, see {doc}`bathymetry_workflow`.
 
-### *Channel Width Constraints*
-
-Some straits and channels are too narrow to be resolved at a given grid
-resolution, but still need to permit flow in MOM6. `ChannelWidth` and
-`ChannelWidthList` (in `mom6_forge.channel_width`) record effective
-channel-width overrides that are applied on top of the bathymetry at runtime,
-rather than by editing the depth/mask fields themselves:
-
-```python
-from mom6_forge.channel_width import ChannelWidth, ChannelWidthList
-
-channel_widths = ChannelWidthList()
-channel_widths.add(
-    ChannelWidth(
-        component="U_width",
-        lon1=-6.50, lon2=-4.75,
-        lat1=35.60, lat2=36.30,
-        width=12000.0,
-        place="Strait of Gibraltar",
-    )
-)
-```
-
-A `ChannelWidthList` can be passed directly to the `Topo` constructor
-(`Topo(grid, min_depth=10.0, channel_widths=channel_widths)`) or loaded from
-an existing ASCII file (`ChannelWidthList(filepath="channel_widths.txt")`).
-Unlike depth/mask edits, channel width constraints are **not** tracked by the
-`Topo` version-control history (see {doc}`widgets`) — they must be written out
-separately:
-
-```python
-topo.channel_widths.write("channel_widths.txt")
-```
+To let flow through straits narrower than a grid cell, see {doc}`channel_widths`.
 
 ## Step 5: Write Model Input Files
 
@@ -324,7 +239,7 @@ domain configurators can be used for tasks such as:
 * Creating Vertical Grids: Specifying the vertical layering of the ocean model.
 
 Check out the notebook for examples of these advanced features: 
-[7_demo_editors.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/7_demo_editors.ipynb)
+{doc}`notebooks/7_demo_editors`
 
 ## Further steps
 
