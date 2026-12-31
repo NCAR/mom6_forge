@@ -28,6 +28,7 @@ notebooks/4_ingest_landmask
 notebooks/5_modify_existing
 notebooks/6_coarsen_existing
 notebooks/7_demo_editors
+channel_widths
 widgets
 ```
 

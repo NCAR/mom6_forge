@@ -180,7 +180,7 @@ combination was used.
 
 ## Channel Width Constraints
 
-`ChannelWidth`/`ChannelWidthList` (see {doc}`quickstart`) exist alongside
+`ChannelWidth`/`ChannelWidthList` (see {doc}`channel_widths`) exist alongside
 the depth/mask methods above for a different reason: some straits and
 channels are narrower than a single grid cell but still need to permit flow.
 Rather than distorting the discretized bathymetry to force this, channel
