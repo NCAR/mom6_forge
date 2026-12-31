@@ -386,7 +386,7 @@ class SupergridBase:
         ds["dx"] = xr.DataArray(self.dx, dims=["nyp", "nx"], attrs={"units": "meters"})
         ds["area"] = xr.DataArray(self.area, dims=["ny", "nx"], attrs={"units": "m2"})
         ds["angle_dx"] = xr.DataArray(
-            self.angle_dx, dims=["nyp", "nxp"], attrs={"units": "radians"}
+            self.angle_dx, dims=["nyp", "nxp"], attrs={"units": "degrees"}
         )
 
         return ds

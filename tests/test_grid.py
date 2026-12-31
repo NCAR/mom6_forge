@@ -490,6 +490,16 @@ def test_grid_to_netcdf_and_from_netcdf(tmp_path, simple_2by2_grid):
     assert loaded.name == simple_2by2_grid.name
 
 
+def test_supergrid_angle_units(tmp_path):
+    grid = _rotated_supergrid_grid(rotation_deg=30.0)
+    path = tmp_path / "ocean_hgrid.nc"
+    grid.write_supergrid_file(str(path))
+
+    with xr.open_dataset(path) as ds:
+        assert ds.angle_dx.attrs["units"] == "degrees"
+        np.testing.assert_allclose(ds.angle_dx[1::2, 1::2], grid.angle)
+
+
 def test_grid_rectilinear_cartesian():
     grid = Grid(lenx=10.0, leny=10.0, resolution=1.0, type="rectilinear_cartesian")
     assert isinstance(grid, Grid)
