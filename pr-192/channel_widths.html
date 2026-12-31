@@ -64,6 +64,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="grid_concepts.html">Grid Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bathymetry_workflow.html">Bathymetry Workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="topo_version_control.html">Topo Version Control</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/8_cressman_interpolation.html">Cressman Interpolation Deep Dive</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
@@ -128,7 +129,7 @@ rather than by editing the depth/mask fields themselves:</p>
 (<code class="docutils literal notranslate"><span class="pre">Topo(grid,</span> <span class="pre">min_depth=10.0,</span> <span class="pre">channel_widths=channel_widths)</span></code>) or loaded from
 an existing ASCII file (<code class="docutils literal notranslate"><span class="pre">ChannelWidthList(filepath=&quot;channel_widths.txt&quot;)</span></code>).
 Unlike depth/mask edits, channel width constraints are <strong>not</strong> tracked by the
-<code class="docutils literal notranslate"><span class="pre">Topo</span></code> version-control history (see <a class="reference internal" href="widgets.html"><span class="doc">UI  Widgets</span></a>) — they must be written out
+<code class="docutils literal notranslate"><span class="pre">Topo</span></code> version-control history (see <a class="reference internal" href="topo_version_control.html"><span class="doc">Topo Version Control</span></a>) — they must be written out
 separately:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span><span class="o">.</span><span class="n">channel_widths</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"channel_widths.txt"</span><span class="p">)</span>
 </pre></div>

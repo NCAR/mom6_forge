@@ -38,6 +38,7 @@ widgets
 
 grid_concepts
 bathymetry_workflow
+topo_version_control
 notebooks/8_cressman_interpolation
 ```
 

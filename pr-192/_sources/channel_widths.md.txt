@@ -25,7 +25,7 @@ A `ChannelWidthList` can be passed directly to the `Topo` constructor
 (`Topo(grid, min_depth=10.0, channel_widths=channel_widths)`) or loaded from
 an existing ASCII file (`ChannelWidthList(filepath="channel_widths.txt")`).
 Unlike depth/mask edits, channel width constraints are **not** tracked by the
-`Topo` version-control history (see {doc}`widgets`) — they must be written out
+`Topo` version-control history (see {doc}`topo_version_control`) — they must be written out
 separately:
 
 ```python
