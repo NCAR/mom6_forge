@@ -153,7 +153,7 @@ topo.set_spoon(500.0, 50.0, expdecay=1e7)
 The first and the second arguments of `set_bowl` and `set_spoon` methods are maximum depth
 and minimum depth, respectively.
 
-Check out the following notebook to see examples of above predefined bathymetry options: [1_spherical_grid.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/1_spherical_grid.ipynb)
+Check out the following notebook to see examples of above predefined bathymetry options: {doc}`notebooks/1_spherical_grid`
 
 ### *Custom Bathymetry*
 
@@ -182,7 +182,7 @@ to add ridges to the bathymetry. Example usage:
 topo.apply_ridge(height=200, width=8, lon=240, ilat=(10,80) )
 ```
 
-Example notebook: [3_custom_bathy.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/3_custom_bathy.ipynb)
+Example notebook: {doc}`notebooks/3_custom_bathy`
 
 ### *Bathymetry from a Real Dataset*
 
@@ -254,7 +254,7 @@ domain configurators can be used for tasks such as:
 * Creating Vertical Grids: Specifying the vertical layering of the ocean model.
 
 Check out the notebook for examples of these advanced features: 
-[7_demo_editors.ipynb](https://github.com/NCAR/mom6_forge/blob/master/notebooks/7_demo_editors.ipynb)
+{doc}`notebooks/7_demo_editors`
 
 ## Further steps
 
