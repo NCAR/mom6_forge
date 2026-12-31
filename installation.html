@@ -21,7 +21,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Quickstart Guide" href="quickstart.html" />
-    <link rel="prev" title="Welcome to mom6_forge documentation!" href="index.html" /> 
+    <link rel="prev" title="mom6_forge" href="index.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -48,6 +48,9 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#prerequisite">Prerequisite</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#instructions">Instructions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#conda-forge">Conda Forge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pypi-pip">PyPI (pip)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#requirements">Requirements</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart Guide</a></li>
@@ -142,13 +145,35 @@ activate this environment by running:</p>
 <p>If no error message is displayed, then the installation is successful. Note that
 you will need to activate the <code class="docutils literal notranslate"><span class="pre">mom6_forge</span></code> environment before every use.</p>
 </section>
+<section id="conda-forge">
+<h2>Conda Forge<a class="headerlink" href="#conda-forge" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>mom6_forge
+</pre></div>
+</div>
+</section>
+<section id="pypi-pip">
+<h2>PyPI (pip)<a class="headerlink" href="#pypi-pip" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">mom6_forge</span></code> depends on <a class="reference external" href="https://earthsystemmodeling.org/esmpy/">ESMPy</a>, which must be installed before <code class="docutils literal notranslate"><span class="pre">mom6_forge</span></code> because it is not available on PyPI. Install it via conda first, then install <code class="docutils literal notranslate"><span class="pre">mom6_forge</span></code> with pip:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>esmpy
+pip<span class="w"> </span>install<span class="w"> </span>mom6_forge
+</pre></div>
+</div>
+<p>On Derecho, create the environment with <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">env</span> <span class="pre">create</span> <span class="pre">-f</span> <span class="pre">environment.yml</span></code> (see Instructions above). If you install with pip instead, use <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mom6_forge[ncar]</span></code> to get the matplotlib and ipympl versions that NCAR’s JupyterHub needs.</p>
+</section>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Python &gt;=3.11.10, &lt;3.15</p></li>
+<li><p>See <a class="reference external" href="https://github.com/NCAR/mom6_forge/blob/main/environment.yml"><code class="docutils literal notranslate"><span class="pre">environment.yml</span></code></a> for the full dependency list</p></li>
+</ul>
+</section>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="Welcome to mom6_forge documentation!" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="index.html" class="btn btn-neutral float-left" title="mom6_forge" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="quickstart.html" class="btn btn-neutral float-right" title="Quickstart Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
