@@ -205,7 +205,7 @@ topo.set_from_dataset(
 
 See the {doc}`bathymetry_workflow` guide for the full decision flow (including
 how to override each choice independently) and the {doc}`mapping` guide and
-`8_cressman_interpolation.ipynb` notebook for the Cressman math.
+{doc}`notebooks/8_cressman_interpolation` notebook for the Cressman math.
 
 This is still an opinionated, multi-step workflow —
 inspect the resulting mask and depth afterward, and adjust manually (e.g., via
