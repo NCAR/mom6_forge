@@ -158,3 +158,20 @@ def test_mask_initialization_from_tmask(get_rect_topo_without_vc):
 
     # Verify mask was initialized
     assert topo._user_mask is not None
+
+
+@pytest.mark.parametrize(
+    "field,x,y", [("LANDFRAC", "lon", "lat"), ("landfrac", "x", "y")]
+)
+def test_land_mask_uses_requested_variables(tiny_topo, tmp_path, field, x, y):
+    path = tmp_path / "fractions.nc"
+    lon = np.arange(170, 174)
+    lat = np.arange(-3, 1)
+    fraction = np.broadcast_to((lon - 170) / 3, (len(lat), len(lon)))
+    ds = xr.Dataset({field: ((y, x), fraction)}, coords={x: lon, y: lat})
+    if field != "landfrac":
+        ds["landfrac"] = 1 - ds[field]
+    ds.to_netcdf(path)
+
+    tiny_topo.generate_mask_from_landfrac_file(str(path), field, x, y, cutoff_frac=0.4)
+    np.testing.assert_array_equal(tiny_topo.tmask, [[1, 0, 0]] * 3)

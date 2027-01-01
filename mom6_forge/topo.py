@@ -1940,16 +1940,6 @@ class Topo:
         assert landfrac_filepath.endswith(
             ".nc"
         ), "landfrac_filepath must point to a netcdf file"
-        ds = xr.open_dataset(landfrac_filepath)
-
-        assert isinstance(landfrac_name, str), "landfrac_name must be a string"
-        assert (
-            landfrac_name in ds
-        ), f"Couldn't find {landfrac_name} in {landfrac_filepath}"
-        assert isinstance(xcoord_name, str), "xcoord_name must be a string"
-        assert xcoord_name in ds, f"Couldn't find {xcoord_name} in {landfrac_filepath}"
-        assert isinstance(ycoord_name, str), "ycoord_name must be a string"
-        assert ycoord_name in ds, f"Couldn't find {ycoord_name} in {landfrac_filepath}"
         assert isinstance(
             cutoff_frac, float
         ), f"cutoff_frac={cutoff_frac} must be a float"
@@ -1973,10 +1963,21 @@ class Topo:
             data_vars={}, coords={"lat": self._grid.tlat, "lon": self._grid.tlon}
         )
 
-        regridder = xe.Regridder(
-            ds, ds_mapped, method, periodic=self._grid.supergrid.is_cyclic_x
-        )
-        mask_mapped = regridder(ds.landfrac)
+        with xr.open_dataset(landfrac_filepath) as ds:
+            for arg, name in (
+                ("landfrac_name", landfrac_name),
+                ("xcoord_name", xcoord_name),
+                ("ycoord_name", ycoord_name),
+            ):
+                assert isinstance(name, str), f"{arg} must be a string"
+                assert name in ds, f"Couldn't find {name} in {landfrac_filepath}"
+
+            # Expose the requested coordinates under the names xESMF looks up.
+            source = ds.assign_coords(lon=ds[xcoord_name], lat=ds[ycoord_name])
+            regridder = xe.Regridder(
+                source, ds_mapped, method, periodic=self._grid.supergrid.is_cyclic_x
+            )
+            mask_mapped = regridder(source[landfrac_name])
 
         # Convert land fraction to binary mask (1=ocean, 0=land)
         binary_mask = (mask_mapped <= cutoff_frac).astype(int)
